@@ -15,7 +15,24 @@
   max-width: 860px;
   align-items: start;
 }
-@media (max-width: 700px) { .profile-layout { grid-template-columns: 1fr; } }
+@media (max-width: 900px) {
+  .profile-layout { grid-template-columns:minmax(0,1fr); gap:16px; }
+  .profile-left { display:grid; grid-template-columns:88px minmax(0,1fr); justify-items:start; align-items:center; gap:8px 14px; }
+  .profile-photo-wrap { grid-row:span 2; width:88px; height:88px; }
+  .profile-user-name { text-align:left; }
+  .profile-left > .badge { justify-self:start; }
+  .profile-stat { grid-column:1/-1; display:flex; align-items:center; justify-content:center; gap:12px; width:100%; }
+  .profile-stat-val { line-height:1; }
+  .profile-layout .card,.profile-layout .card-body { min-width:0; }
+}
+@media (max-width: 600px) {
+  .profile-layout { gap:12px; }
+  .profile-left { grid-template-columns:72px minmax(0,1fr); gap:7px 12px; }
+  .profile-photo-wrap { width:72px; height:72px; font-size:28px; }
+  .profile-stat { padding:10px 12px; }
+  .profile-layout .card-body { padding:16px; }
+  .profile-layout .form-grid { grid-template-columns:minmax(0,1fr); }
+}
 .profile-left {
   display: flex; flex-direction: column; align-items: center; gap: 12px;
 }
@@ -24,7 +41,7 @@
   background: linear-gradient(135deg, #0f2238, #1e40af);
   display: flex; align-items: center; justify-content: center;
   font-size: 40px; font-weight: 800; color: white;
-  cursor: pointer; position: relative; overflow: hidden;
+  cursor: pointer; position: relative; overflow: hidden; border: 0; padding: 0; font: inherit;
   box-shadow: 0 8px 24px rgba(15,34,56,0.2);
   transition: transform .2s;
 }
@@ -100,10 +117,10 @@
         <!-- Left column -->
         <div class="profile-left">
           <input type="file" id="photo-input" accept="image/*" style="display:none">
-          <div class="profile-photo-wrap" onclick="document.getElementById('photo-input').click()" title="Click to change photo" id="photo-wrap">
-            ${info.photo ? `<img src="${info.photo}" id="photo-img">` : `<span id="photo-init">${init}</span>`}
-            <div class="profile-photo-overlay"><i class="fas fa-camera"></i><span>Change Photo</span></div>
-          </div>
+          <button type="button" class="profile-photo-wrap" onclick="document.getElementById('photo-input').click()" title="Click to change photo" aria-label="Change Photo" id="photo-wrap">
+            ${info.photo ? `<img src="${info.photo}" id="photo-img" alt="Profile photo">` : `<span id="photo-init">${init}</span>`}
+            <span class="profile-photo-overlay" aria-hidden="true"><i class="fas fa-camera"></i><span>Change Photo</span></span>
+          </button>
           <div class="profile-user-name">${[info.firstname, info.lastname].filter(Boolean).join(' ') || info.username}</div>
           <span class="badge ${roleBadge[info.role]||'badge-gray'}" style="font-size:13px;padding:5px 14px">${info.role||'student'}</span>
           <div class="profile-stat">
@@ -123,7 +140,7 @@
                 </div>
                 <div class="form-group">
                   <label class="form-label">Role</label>
-                  <input class="form-control" value="${info.role||'student'}" readonly style="background:var(--bg);color:var(--text-muted)">
+                  <input class="form-control" value="${info.role||'student'}" data-translate-value readonly style="background:var(--bg);color:var(--text-muted)">
                 </div>
                 <div class="form-group">
                   <label class="form-label">First Name</label>
@@ -180,10 +197,10 @@
             const existing = document.getElementById('photo-img') || document.getElementById('photo-init');
             if (existing) existing.remove();
             const img = document.createElement('img');
-            img.src = base64; img.id = 'photo-img';
+            img.src = base64; img.id = 'photo-img'; img.alt = 'Profile photo';
             wrap.insertBefore(img, wrap.firstChild);
             // Update sidebar
-            $('#sb-avatar').html(`<img src="${base64}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;display:block">`);
+            $('#sb-avatar').html(`<img src="${base64}" alt="Profile photo" style="width:38px;height:38px;border-radius:50%;object-fit:cover;display:block">`);
           } else toast('Could not update photo', 'error');
         });
       };

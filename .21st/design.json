@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "project": {
+    "name": "E-Library",
+    "productType": "Digital library portal",
+    "stack": ["HTML", "CSS", "JavaScript", "jQuery"]
+  },
+  "sources": {
+    "tokens": [],
+    "components": [],
+    "assets": [],
+    "instructions": []
+  },
+  "design": {
+    "colorMode": "light and dark",
+    "colors": {"primary": "deep navy", "surface": "soft white", "accent": "warm amber"},
+    "typography": {"body": "DM Sans", "headings": "Manrope"},
+    "spacing": {"base": "4px"},
+    "radius": {"cards": "16px", "controls": "10px"},
+    "shadows": {"cards": "subtle"},
+    "motion": {"intensity": "subtle", "reducedMotion": "respect system preference"},
+    "density": "comfortable"
+  },
+  "components": {
+    "installed": [],
+    "preferredPrimitives": ["semantic HTML", "CSS custom properties", "Font Awesome icons"],
+    "patterns": ["shadcn-style popover menu", "compact loan summary cards", "visible status and due date", "responsive empty state"]
+  },
+  "constraints": {
+    "must": ["Support Greek and English throughout the interface.", "Keep book titles and proper names in their original language.", "Support desktop, tablet, and mobile layouts.", "Use keyboard-accessible menus and visible focus states."],
+    "avoid": ["Emoji as interface icons.", "Oversized empty panels.", "Dense ungrouped borrowing metadata."]
+  },
+  "decisions": ["Use a compact account dropdown with profile, borrowings, and logout actions.", "Use summary counts, filters, and due-date emphasis on My Borrowings."],
+  "evidence": ["21st.dev User Profile Dropdown Menu: https://21st.dev/@shadcnspace/components/dropdown-menu-01", "21st.dev Dropdown Menu: https://21st.dev/@originui/components/dropdown-menu", "21st.dev invoice history table pattern: https://21st.dev/@cnippet-dev/components/v-table-12"],
+  "generatedAt": "2026-12-14T22:09:58.160Z"
+}

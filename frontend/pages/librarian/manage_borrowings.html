@@ -115,7 +115,7 @@
       return `<div class="borrow-row">
         <div class="borrow-row-cover">
           <i class="fas fa-book"></i>
-          ${book.photo ? `<img src="${book.photo}" onerror="this.remove()">` : ''}
+          ${book.photo ? `<img src="${book.photo}" alt="${book.title || 'Book'} cover" onerror="this.remove()">` : ''}
         </div>
         <div class="borrow-row-book">
           <strong>${book.title||'—'}</strong>

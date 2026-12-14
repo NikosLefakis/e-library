@@ -1,11 +1,15 @@
 (function () {
   const pairs = {
     'Digital Library': 'Ψηφιακή Βιβλιοθήκη',
+    'Digital Library System': 'Ψηφιακό Σύστημα Βιβλιοθήκης',
+    'Dept. of Computer Science, University of Crete': 'Τμήμα Επιστήμης Υπολογιστών, Πανεπιστήμιο Κρήτης',
+    'Built by': 'Δημιουργήθηκε από',
     'Library': 'Βιβλιοθήκη', 'Libraries': 'Βιβλιοθήκες', 'Platform': 'Πλατφόρμα', 'Academic': 'Ακαδημαϊκοί πόροι',
     'Browse Books': 'Περιήγηση βιβλίων', 'My Borrowings': 'Οι δανεισμοί μου', 'Management': 'Διαχείριση',
     'Add Book': 'Προσθήκη βιβλίου', 'My Library Books': 'Τα βιβλία της βιβλιοθήκης μου', 'Manage Borrowings': 'Διαχείριση δανεισμών',
     'Admin': 'Διαχειριστής', 'Manage Users': 'Διαχείριση χρηστών', 'Statistics': 'Στατιστικά', 'Account': 'Λογαριασμός',
     'My Profile': 'Το προφίλ μου', 'Logout': 'Αποσύνδεση', 'Guest': 'Επισκέπτης', 'Student': 'Φοιτητής',
+    'student': 'Φοιτητής', 'librarian': 'Βιβλιοθηκονόμος', 'administrator': 'Διαχειριστής', 'Role': 'Ρόλος',
     'Librarian': 'Βιβλιοθηκονόμος', 'Administrator': 'Διαχειριστής', 'Guest account': 'Λογαριασμός επισκέπτη',
     'HY-359 · University of Crete': 'ΗΥ-359 · Πανεπιστήμιο Κρήτης',
     'A digital borrowing platform for libraries across Crete, serving students and researchers at partner universities.': 'Μια ψηφιακή πλατφόρμα δανεισμού για βιβλιοθήκες σε όλη την Κρήτη, για φοιτητές και ερευνητές των συνεργαζόμενων πανεπιστημίων.',
@@ -13,6 +17,11 @@
     'HMU — Rethymno': 'ΕΛΜΕΠΑ — Ρέθυμνο', 'UoC — Rethymno': 'ΠΚ — Ρέθυμνο',
     'Open Library': 'Open Library', 'Google Scholar': 'Google Scholar', 'University of Crete': 'Πανεπιστήμιο Κρήτης',
     'Tech. Univ. of Crete': 'Πολυτεχνείο Κρήτης', 'Display settings': 'Ρυθμίσεις εμφάνισης',
+    'Collapse sidebar': 'Σύμπτυξη πλευρικής γραμμής', 'Expand sidebar': 'Ανάπτυξη πλευρικής γραμμής',
+    'Resize sidebar': 'Αλλαγή πλάτους πλευρικής γραμμής',
+    'Open navigation': 'Άνοιγμα πλοήγησης',
+    'Change Photo': 'Αλλαγή φωτογραφίας', 'Click to change photo': 'Πάτησε για αλλαγή φωτογραφίας',
+    'Profile photo': 'Φωτογραφία προφίλ',
     'Switch language to Greek': 'Αλλαγή γλώσσας σε Ελληνικά', 'Switch language to English': 'Αλλαγή γλώσσας σε Αγγλικά',
     'Dark': 'Σκούρο', 'Dark mode': 'Σκούρα εμφάνιση', 'Light': 'Φωτεινό', 'Light mode': 'Φωτεινή εμφάνιση',
     'Switch to dark mode': 'Ενεργοποίηση σκούρας εμφάνισης', 'Switch to light mode': 'Ενεργοποίηση φωτεινής εμφάνισης',
@@ -44,6 +53,18 @@
     'Only available after completing a borrowing.': 'Διαθέσιμο μετά την ολοκλήρωση δανεισμού.', 'Share your thoughts…': 'Μοιράσου τη γνώμη σου…',
     'Submit Review': 'Υποβολή κριτικής', 'Available': 'Διαθέσιμο', 'Unavailable': 'Μη διαθέσιμο', 'Address': 'Διεύθυνση',
     'Distance': 'Απόσταση', 'Action': 'Ενέργεια', 'Not in any library yet': 'Δεν υπάρχει ακόμη σε βιβλιοθήκη',
+    'Explore': 'Εξερεύνηση', 'Map': 'Χάρτης', 'Directions': 'Οδηγίες', 'straight-line': 'ευθεία απόσταση',
+    'Find libraries near you': 'Βρες βιβλιοθήκες κοντά σου', 'Allow location access to calculate distance and plan a route.': 'Επίτρεψε την πρόσβαση στην τοποθεσία για υπολογισμό απόστασης και διαδρομής.',
+    'Use my location': 'Χρήση της τοποθεσίας μου', 'Update location': 'Ενημέρωση τοποθεσίας', 'Finding location…': 'Εντοπισμός τοποθεσίας…',
+    'Sorted by distance': 'Ταξινόμηση βάσει απόστασης', 'Distances are approximate and measured in a straight line.': 'Οι αποστάσεις είναι κατά προσέγγιση και υπολογίζονται σε ευθεία γραμμή.',
+    'Distances are straight-line estimates; OpenStreetMap provides road directions.': 'Οι αποστάσεις είναι εκτιμήσεις σε ευθεία γραμμή· το OpenStreetMap παρέχει οδικές διαδρομές.',
+    'Location is not available in this browser.': 'Η τοποθεσία δεν είναι διαθέσιμη σε αυτό το πρόγραμμα περιήγησης.',
+    'Location permission was not granted.': 'Δεν δόθηκε άδεια πρόσβασης στην τοποθεσία.', 'Could not determine your location.': 'Δεν ήταν δυνατός ο εντοπισμός της τοποθεσίας σου.',
+    'Location access was blocked. Allow it in your browser settings, or open a library map below.': 'Η πρόσβαση στην τοποθεσία αποκλείστηκε. Επίτρεψέ την από τις ρυθμίσεις του προγράμματος περιήγησης ή άνοιξε τον χάρτη μιας βιβλιοθήκης παρακάτω.',
+    'Your location could not be found. You can still open each library map below.': 'Δεν ήταν δυνατός ο εντοπισμός σου. Μπορείς να ανοίξεις τον χάρτη κάθε βιβλιοθήκης παρακάτω.',
+    'Distance unavailable until location is selected.': 'Η απόσταση θα εμφανιστεί μόλις επιλεγεί τοποθεσία.',
+    'Join the conversation': 'Πάρε μέρος στη συζήτηση', 'Sign in to share your review of this book.': 'Συνδέσου για να γράψεις την κριτική σου για αυτό το βιβλίο.',
+    'Sign in': 'Σύνδεση', 'After returning a book, you can leave a review here.': 'Αφού επιστρέψεις ένα βιβλίο, μπορείς να γράψεις εδώ την κριτική σου.',
     'No libraries yet': 'Δεν υπάρχουν ακόμη βιβλιοθήκες', 'Add a library to get started.': 'Πρόσθεσε μια βιβλιοθήκη για να ξεκινήσεις.',
     'Advanced search': 'Σύνθετη αναζήτηση', 'My Borrowings': 'Οι δανεισμοί μου', 'Books you have borrowed or requested': 'Βιβλία που έχεις δανειστεί ή ζητήσει',
     'No borrowings yet': 'Δεν έχεις ακόμη δανεισμούς', 'Browse books to get started.': 'Περιηγήσου στα βιβλία για να ξεκινήσεις.',
@@ -74,6 +95,8 @@
     'My Profile': 'Το προφίλ μου', 'View and edit your account information': 'Δες και επεξεργάσου τα στοιχεία του λογαριασμού σου',
     'Could not load profile': 'Δεν ήταν δυνατή η φόρτωση προφίλ', 'Total Borrowings': 'Σύνολο δανεισμών', 'Save Changes': 'Αποθήκευση αλλαγών',
     'Reset': 'Επαναφορά', 'New password…': 'Νέος κωδικός…', 'Profile updated!': 'Το προφίλ ενημερώθηκε!',
+    'leave blank to keep current': 'άφησέ το κενό για να διατηρήσεις τον τρέχοντα κωδικό',
+    '(leave blank to keep current)': '(άφησέ το κενό για να διατηρήσεις τον τρέχοντα κωδικό)',
     'Could not save changes': 'Δεν ήταν δυνατή η αποθήκευση αλλαγών', 'Profile photo updated!': 'Η φωτογραφία προφίλ ενημερώθηκε!',
     'Could not update photo': 'Δεν ήταν δυνατή η ενημέρωση φωτογραφίας', 'Image too large (max 5MB)': 'Η εικόνα είναι πολύ μεγάλη (μέγιστο 5MB)',
     'Account Recovery': 'Ανάκτηση λογαριασμού', 'Enter your email to recover your account': 'Πληκτρολόγησε το email σου για ανάκτηση λογαριασμού',
@@ -90,7 +113,7 @@
     'Borrow this book': 'Δανείσου αυτό το βιβλίο', 'Availability at partner libraries': 'Διαθεσιμότητα στις συνεργαζόμενες βιβλιοθήκες',
     'Reader feedback': 'Αξιολογήσεις αναγνωστών', 'Address not provided': 'Δεν έχει καταχωριστεί διεύθυνση',
     'Not in any library yet': 'Δεν υπάρχει ακόμη σε βιβλιοθήκη', 'Could not load book details': 'Δεν ήταν δυνατή η φόρτωση των λεπτομερειών',
-    'Available copies': 'Διαθέσιμα αντίτυπα',
+    'Available copies': 'Διαθέσιμα αντίτυπα', 'Availability': 'Διαθεσιμότητα',
     'available copies': 'διαθέσιμα αντίτυπα',
     'Pages': 'Σελίδες', 'ISBN': 'ISBN', 'Find a copy': 'Βρες διαθέσιμο αντίτυπο', 'More about this book': 'Περισσότερα για το βιβλίο',
     'Open book source': 'Άνοιγμα πηγής βιβλίου', 'Back to books': 'Επιστροφή στα βιβλία', 'Read reviews': 'Διάβασε κριτικές',
@@ -102,7 +125,57 @@
     'No libraries found': 'Δεν βρέθηκαν βιβλιοθήκες', 'Close': 'Κλείσιμο', 'Save': 'Αποθήκευση', 'Edit': 'Επεξεργασία',
     'Search': 'Αναζήτηση', 'Status': 'Κατάσταση', 'Title': 'Τίτλος', 'Author': 'Συγγραφέας', 'Student': 'Φοιτητής',
     'Sign in to write a review.': 'Συνδέσου για να γράψεις κριτική.', 'Profile': 'Προφίλ', 'Login to review': 'Συνδέσου για κριτική',
-    'Copy link': 'Αντιγραφή συνδέσμου', 'Choose…': 'Επίλεξε…', 'Email Address': 'Διεύθυνση email'
+    'Copy link': 'Αντιγραφή συνδέσμου', 'Choose…': 'Επίλεξε…', 'Email Address': 'Διεύθυνση email',
+    'Active loans': 'Ενεργοί δανεισμοί', 'Awaiting approval': 'Σε αναμονή έγκρισης',
+    'Returned or completed': 'Επιστραφέντα ή ολοκληρωμένα', 'Filter borrowings': 'Φίλτρα δανεισμών',
+    'All': 'Όλα', 'Requested': 'Σε αναμονή', 'Active': 'Ενεργός', 'Returned': 'Επιστραμμένο',
+    'Completed': 'Ολοκληρωμένο', 'No borrowings yet': 'Δεν υπάρχουν δανεισμοί ακόμη',
+    'Could not load data': 'Δεν ήταν δυνατή η φόρτωση των στοιχείων',
+    'No borrowings in this category': 'Δεν υπάρχουν δανεισμοί σε αυτή την κατηγορία',
+    'Retry': 'Επανάληψη', 'Return Book': 'Επιστροφή βιβλίου',
+    'Yes, Return': 'Ναι, επιστροφή', 'Are you sure you want to mark this book as returned?': 'Θέλεις σίγουρα να δηλώσεις το βιβλίο ως επιστραμμένο;',
+    'Book marked as returned!': 'Το βιβλίο δηλώθηκε ως επιστραμμένο!', 'Could not update': 'Δεν ήταν δυνατή η ενημέρωση',
+    'Server error': 'Σφάλμα διακομιστή', 'Awaiting librarian approval': 'Αναμονή έγκρισης από βιβλιοθηκονόμο',
+    'Awaiting return confirmation': 'Αναμονή επιβεβαίωσης επιστροφής', 'Write Review': 'Γράψε κριτική',
+    'Browse the catalog to find your next read.': 'Περιηγήσου στον κατάλογο για το επόμενο βιβλίο σου.',
+    'No borrowings in this category': 'Δεν υπάρχουν δανεισμοί σε αυτή την κατηγορία',
+    'Choose another filter to see more of your borrowing history.': 'Επίλεξε άλλο φίλτρο για να δεις περισσότερους δανεισμούς.',
+    'Please try again in a moment.': 'Δοκίμασε ξανά σε λίγο.', 'Retry': 'Επανάληψη',
+    'Due': 'Προθεσμία', 'OVERDUE': 'ΕΚΠΡΟΘΕΣΜΟ', 'Return Book': 'Επιστροφή βιβλίου', 'Yes, Return': 'Ναι, επιστροφή',
+    'Are you sure you want to mark this book as returned?': 'Θέλεις σίγουρα να δηλώσεις το βιβλίο ως επιστραμμένο;',
+    'Book marked as returned!': 'Το βιβλίο δηλώθηκε ως επιστραμμένο!', 'Could not update': 'Δεν ήταν δυνατή η ενημέρωση',
+    'Awaiting librarian approval': 'Αναμονή έγκρισης από βιβλιοθηκονόμο',
+    'Awaiting return confirmation': 'Αναμονή επιβεβαίωσης επιστροφής', 'Write Review': 'Γράψε κριτική',
+    'Books you have borrowed or requested': 'Βιβλία που έχεις δανειστεί ή ζητήσει',
+    'is due in': 'λήγει σε', 'Please return it soon!': 'Παρακαλούμε επέστρεψέ το σύντομα!',
+    'day': 'ημέρα', 'days': 'ημέρες',
+    'Guest account': 'Λογαριασμός επισκέπτη',
+    '1 stars': '1 αστέρι', '2 stars': '2 αστέρια', '3 stars': '3 αστέρια', '4 stars': '4 αστέρια', '5 stars': '5 αστέρια'
+    , 'Unknown Author': 'Άγνωστος συγγραφέας', 'Untitled': 'Χωρίς τίτλο',
+    'Programming': 'Προγραμματισμός', 'Computer Science': 'Επιστήμη Υπολογιστών', 'Artificial Intelligence': 'Τεχνητή νοημοσύνη',
+    'Software Engineering': 'Τεχνολογία λογισμικού', 'Databases': 'Βάσεις δεδομένων', 'Mathematics': 'Μαθηματικά',
+    'Networking': 'Δίκτυα', 'Systems': 'Συστήματα',
+    'Your loan requests and borrowed books will appear here. Browse the catalog to find your next read.': 'Τα αιτήματα και οι δανεισμοί σου θα εμφανίζονται εδώ. Περιηγήσου στον κατάλογο για το επόμενο βιβλίο σου.',
+    'A handbook of agile software craftsmanship.': 'Ένας οδηγός για την τέχνη της ευέλικτης ανάπτυξης λογισμικού.',
+    'From journeyman to master.': 'Από τεχνίτης σε μάστορα.',
+    'The classic algorithms textbook.': 'Το κλασικό σύγγραμμα αλγορίθμων.',
+    'Elements of reusable object-oriented software.': 'Στοιχεία επαναχρησιμοποιήσιμου αντικειμενοστρεφούς λογισμικού.',
+    'Fundamental algorithms by Knuth.': 'Θεμελιώδεις αλγόριθμοι από τον Knuth.',
+    'Deep dive into JavaScript.': 'Μια εις βάθος εξερεύνηση της JavaScript.',
+    'A modern introduction to programming with JavaScript.': 'Μια σύγχρονη εισαγωγή στον προγραμματισμό με JavaScript.',
+    'Classic MIT intro to CS.': 'Κλασική εισαγωγή στην επιστήμη υπολογιστών από το MIT.',
+    'The dinosaur book on operating systems.': 'Το κλασικό σύγγραμμα λειτουργικών συστημάτων.',
+    'A top-down approach to networking.': 'Μια προσέγγιση από πάνω προς τα κάτω στα δίκτυα.',
+    'The standard database textbook.': 'Το καθιερωμένο σύγγραμμα βάσεων δεδομένων.',
+    'The most widely used AI textbook.': 'Το πιο διαδεδομένο σύγγραμμα τεχνητής νοημοσύνης.',
+    'Comprehensive deep learning textbook.': 'Ένα πλήρες σύγγραμμα βαθιάς μάθησης.',
+    'Essays on software engineering.': 'Δοκίμια για την τεχνολογία λογισμικού.',
+    'Improving the design of existing code.': 'Βελτίωση της σχεδίασης υπάρχοντος κώδικα.',
+    'A practical handbook of software construction.': 'Ένας πρακτικός οδηγός κατασκευής λογισμικού.',
+    'The Dragon Book on compilers.': 'Το γνωστό σύγγραμμα μεταγλωττιστών «The Dragon Book».',
+    'Discrete math for computer science students.': 'Διακριτά μαθηματικά για φοιτητές επιστήμης υπολογιστών.',
+    'A modern introduction to linear algebra.': 'Μια σύγχρονη εισαγωγή στη γραμμική άλγεβρα.',
+    'A hands-on, project-based introduction to Python.': 'Μια πρακτική, βασισμένη σε έργα εισαγωγή στην Python.'
   };
 
   const elToEn = Object.fromEntries(Object.entries(pairs).map(([en, el]) => [el, en]));
@@ -117,10 +190,30 @@
   function translated(value, targetLanguage) {
     const trimmed = value.trim();
     const mapped = dict[targetLanguage][trimmed];
-    if (!mapped) return value;
+    if (!mapped) {
+      const dynamic = translateDynamic(trimmed, targetLanguage);
+      if (dynamic === null) return value;
+      return value.match(/^\s*/)[0] + dynamic + value.match(/\s*$/)[0];
+    }
     const start = value.match(/^\s*/)[0];
     const end = value.match(/\s*$/)[0];
     return start + mapped + end;
+  }
+
+  function translateDynamic(value, targetLanguage) {
+    let match;
+    if (targetLanguage === 'el') {
+      if ((match = value.match(/^(\d+) books? in the collection$/i))) return `${match[1]} βιβλία στη συλλογή`;
+      if ((match = value.match(/^(\d+) available copies$/i))) return `${match[1]} διαθέσιμα αντίτυπα`;
+      if ((match = value.match(/^Due in (\d+) days?$/i))) return `Λήγει σε ${match[1]} ημέρες`;
+      if ((match = value.match(/^Overdue by (\d+) days?$/i))) return `Εκπρόθεσμο κατά ${match[1]} ημέρες`;
+    } else {
+      if ((match = value.match(/^(\d+) βιβλία στη συλλογή$/i))) return `${match[1]} books in the collection`;
+      if ((match = value.match(/^(\d+) διαθέσιμα αντίτυπα$/i))) return `${match[1]} available copies`;
+      if ((match = value.match(/^Λήγει σε (\d+) ημέρες$/i))) return `Due in ${match[1]} days`;
+      if ((match = value.match(/^Εκπρόθεσμο κατά (\d+) ημέρες$/i))) return `Overdue by ${match[1]} days`;
+    }
+    return null;
   }
 
   function applyText(root) {
@@ -139,9 +232,18 @@
     });
 
     const attributes = ['placeholder', 'title', 'aria-label', 'alt'];
-    root.querySelectorAll?.('*').forEach(element => {
+    const elements = root.nodeType === Node.ELEMENT_NODE
+      ? [root, ...root.querySelectorAll('*')]
+      : [...(root.querySelectorAll?.('*') || [])];
+    elements.forEach(element => {
+      if (element.hasAttribute('data-translate-value')) {
+        const currentValue = element.value;
+        const nextValue = translated(currentValue, language);
+        if (nextValue !== currentValue) element.value = nextValue;
+      }
       attributes.forEach(attribute => {
         if (element.hasAttribute(attribute)) {
+          if (element.closest('[data-no-translate]')) return;
           const current = element.getAttribute(attribute);
           const next = translated(current, language);
           if (current !== next) element.setAttribute(attribute, next);
@@ -186,6 +288,7 @@
     storage.set('elibrary-language', language);
     applyText(document.body);
     updateControls();
+    window.dispatchEvent(new Event('library-language-change'));
   }
 
   function setTheme(next) {

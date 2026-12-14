@@ -1,76 +1,74 @@
 # E-Library
 
-A responsive digital library for browsing books, checking partner-library availability, requesting loans, and managing a personal library account. Built for HY-359 at the University of Crete.
+E-Library is a digital borrowing platform for partner libraries across Crete. It was built for the HY-359 course at the University of Crete and supports students, librarians, administrators, and guests.
 
 ## Features
 
-- Browse and search the book collection by title, author, ISBN, genre, year, and page count.
-- Open a dedicated book page with publication details, descriptions, reviews, and copy availability by library.
-- Request and manage book loans, including librarian approval and returns.
-- Student, librarian, administrator, and guest experiences with role-based access.
-- Account registration, profile editing, photo uploads, and password recovery.
-- English and Greek interface, plus persistent light and dark themes.
-- Responsive layouts for desktop, tablet, and mobile screens.
+- Search and filter a shared book catalogue, then open a full page of publication, review, and library availability details.
+- Let guests explore book details, library locations, reviews, and OpenStreetMap maps before signing in to borrow or review.
+- Request and manage book loans, librarian approvals, and returns.
+- Manage account profiles, photos, and passwords with role-based access.
+- Switch the interface between Greek and English, and between light and dark themes.
+- Resize the desktop sidebar by dragging its edge, or collapse it to a compact navigation rail.
+- Use responsive layouts on desktop, tablet, and mobile screens.
+- Calculate approximate library distance after explicitly sharing browser location; open library maps and road directions in OpenStreetMap.
 
 ## Technology
 
 - Frontend: HTML, CSS, JavaScript, jQuery, Font Awesome, Google Fonts (DM Sans and Manrope)
 - Backend: Node.js and Express REST API
 - Data: SQLite with Sequelize
-- Authentication: server-side sessions and bcrypt password hashes
+- Authentication: Express sessions and bcrypt password hashes
+- Maps: OpenStreetMap links for library maps and road directions
 
-## Start locally
+## Run locally
+
+Requirements: Node.js 18 or newer and npm.
 
 ```bash
 npm install
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000). In development, the server creates the sample libraries and book collection before it begins listening, so the seeded catalog is ready on first load. The seed operations are idempotent and can also be run directly:
+Open [http://localhost:3000](http://localhost:3000). In development, the server creates the sample libraries and book collection before listening, so the catalogue is ready on first load. The seed operations are safe to run again:
 
 ```bash
 node seed-libraries.js
 node seed-books.js
-```
-
-The app stores local data in `db.sqlite` in the project root.
-
-## Test accounts
-
-Create or reset the local test accounts with:
-
-```bash
 npm run seed:test-accounts
+npm run seed:reviews
 ```
+
+The sample-review seeder adds up to eight reviews to randomly selected books using the local student test account. It is idempotent and refuses to run in production. Run the test-account seed before it if `testuser` does not exist.
+
+The database is stored in `db.sqlite` in the project root and is ignored by Git.
+
+## Local test accounts
+
+Create or reset the accounts with `npm run seed:test-accounts`.
 
 | Role | Username | Password |
 | --- | --- | --- |
 | Student | `testuser` | `TestUser123!` |
 | Administrator | `testadmin` | `TestAdmin123!` |
 
-These accounts are intended for local development and testing. The seed command refuses to run when `NODE_ENV=production`.
+These accounts are for local testing only. The seed command refuses to run when `NODE_ENV=production`.
 
-## Development
-
-```bash
-npm run dev
-```
-
-The API and application routes are defined in `router.js`; Sequelize models are in `models/`; the static frontend is in `frontend/`.
-
-## Production configuration
-
-Set a long, unique `SESSION_SECRET` and `NODE_ENV=production`. The app requires HTTPS in production for secure session cookies. Configure a persistent Express session store for deployments that need sessions to survive restarts or run across multiple instances. Sample libraries and books are only seeded automatically outside production.
-
-## Project structure
+## Project layout
 
 ```text
 database/      SQLite and Sequelize setup
-frontend/      Static app shell, pages, styles, assets, and browser scripts
-helpers/       Authentication helpers
+frontend/      App shell, pages, styles, translations, and browser scripts
+helpers/       Shared authentication helpers
 middleware/    Request authentication and authorization
 models/        User, book, library, borrowing, and review models
 router.js      REST endpoints
 server.js      Express app and development data bootstrap
-seed-*.js      Idempotent sample data and local test-account seeders
+seed-*.js      Sample catalogue, test account, and review seeders
 ```
+
+## Production notes
+
+Set a long, unique `SESSION_SECRET` and `NODE_ENV=production`. The app requires HTTPS in production for secure session cookies. Configure a persistent Express session store for deployments that need sessions to survive restarts or run across instances. Sample libraries and books are only seeded automatically outside production; the test-account and sample-review seeders also block production.
+
+Browser location is requested only when the user selects **Use my location**. Distances are straight-line estimates; OpenStreetMap provides road directions.

@@ -73,15 +73,15 @@
       return;
     }
     grid.innerHTML = list.map(b => `
-      <div class="book-card" onclick="openBookDetail(${b.id})" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openBookDetail(${b.id})}" aria-label="Open details for ${b.title || 'book'}">
-        <div class="book-cover">
-          ${b.photo ? `<img src="${b.photo}" alt="${b.title}" onerror="this.style.display='none'">` : ''}
+      <article class="book-card">
+        <button type="button" class="book-cover book-detail-trigger" onclick="openBookDetail(${Number(b.id)})" aria-label="View details" title="View details">
+          ${b.photo ? `<img src="${b.photo}" alt="${b.title}" data-no-translate onerror="this.style.display='none'">` : ''}
           <i class="fas fa-book" style="position:relative"></i>
           ${b.genre ? `<span class="book-genre-tag">${b.genre}</span>` : ''}
-        </div>
+        </button>
         <div class="book-info">
-          <h4>${b.title || 'Untitled'}</h4>
-          <div class="book-author"><i class="fas fa-pen-nib" style="margin-right:4px;font-size:10px;opacity:.6"></i>${b.authors || 'Unknown Author'}</div>
+          <h4><button type="button" class="book-title-trigger" onclick="openBookDetail(${Number(b.id)})" data-no-translate>${b.title || 'Untitled'}</button></h4>
+          <div class="book-author"><i class="fas fa-pen-nib" style="margin-right:4px;font-size:10px;opacity:.6"></i>${b.authors ? `<span data-no-translate>${b.authors}</span>` : 'Unknown Author'}</div>
           <div class="book-meta">
             ${b.pages           ? `<span><i class="fas fa-file-alt"></i> ${b.pages}p</span>` : ''}
             ${b.publicationyear ? `<span><i class="fas fa-calendar-alt"></i> ${b.publicationyear}</span>` : ''}
@@ -103,7 +103,7 @@
           </button>
           ${b.url ? `<a href="${b.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn btn-ghost btn-sm"><i class="fas fa-external-link-alt"></i></a>` : ''}
         </div>
-      </div>`).join('');
+      </article>`).join('');
   }
 
   window.filterBooks = function() {
@@ -136,6 +136,7 @@
   }
 
   window.openLibraries = function(bookId, title) {
+    document.getElementById('modal-box')?.classList.add('modal-libraries');
     openModal('Libraries — ' + title, '<div class="spinner"></div>');
     getLibrariesForBook(bookId).then(rows => {
       if (!rows || rows.error || rows.length === 0) {
@@ -143,39 +144,70 @@
         return;
       }
       const loggedIn = !!getCookie('user_id');
-      const buildTable = (userLat, userLon) => {
-        const sorted = rows.map(r => {
-          const lib = r.library || {};
-          const dist = (userLat && lib.lat && lib.lon) ? haversineKm(userLat,userLon,lib.lat,lib.lon).toFixed(1) : null;
-          return { ...r, dist };
-        }).sort((a,b) => (a.dist!==null&&b.dist!==null) ? parseFloat(a.dist)-parseFloat(b.dist) : 0);
+      const currentOrigin = null;
+      const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+      const validCoordinate = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value));
+      const renderLibraries = (origin, locationError = '') => {
+        const sorted = rows.map(row => {
+          const library = row.library || {};
+          const hasCoordinates = validCoordinate(library.lat) && validCoordinate(library.lon);
+          const distance = origin && hasCoordinates
+            ? haversineKm(origin.lat, origin.lon, Number(library.lat), Number(library.lon))
+            : null;
+          return { ...row, library, hasCoordinates, distance };
+        }).sort((a, b) => origin && a.distance !== null && b.distance !== null
+          ? a.distance - b.distance
+          : (b.available === a.available ? 0 : (b.available ? 1 : -1)));
 
-        const tableRows = sorted.map(r => {
-          const lib = r.library || {};
+        const tableRows = sorted.map(row => {
+          const library = row.library;
+          const mapUrl = row.hasCoordinates
+            ? `https://www.openstreetmap.org/?mlat=${Number(library.lat)}&mlon=${Number(library.lon)}#map=16/${Number(library.lat)}/${Number(library.lon)}`
+            : '';
+          const routeUrl = origin && row.hasCoordinates
+            ? `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${origin.lat}%2C${origin.lon}%3B${Number(library.lat)}%2C${Number(library.lon)}`
+            : '';
+          const distanceText = row.distance === null
+            ? '<span class="library-distance-muted">Distance unavailable until location is selected.</span>'
+            : `<strong>${row.distance < 1 ? `${Math.round(row.distance * 1000)} m` : `${row.distance.toFixed(1)} km`}</strong><small>straight-line</small>`;
           return `<tr>
-            <td><strong>${lib.name||'—'}</strong></td>
-            <td style="font-size:13px;color:var(--text-muted)">${lib.address||'—'}</td>
-            <td>${r.available?'<span class="badge badge-green">Available</span>':'<span class="badge badge-red">Unavailable</span>'}</td>
-            <td>${r.dist?r.dist+' km':'—'}</td>
-            <td>
-              ${loggedIn&&r.available?`<button class="btn btn-primary btn-sm" onclick="borrowFromLib(${bookId},${lib.id},this)"><i class="fas fa-hand-holding-open"></i> Borrow</button>`:''}
-              ${lib.lat&&lib.lon?`<a href="https://www.openstreetmap.org/?mlat=${lib.lat}&mlon=${lib.lon}&zoom=16" target="_blank" class="btn btn-ghost btn-sm"><i class="fas fa-map"></i></a>`:''}
-            </td>
+            <td data-label="Library"><div class="library-table-name"><span class="library-table-icon"><i class="fas fa-building-columns" aria-hidden="true"></i></span><strong>${safe(library.name || '—')}</strong></div></td>
+            <td data-label="Address"><span class="library-table-address">${safe(library.address || '—')}</span></td>
+            <td data-label="Status"><span class="badge ${row.available ? 'badge-green' : 'badge-red'}">${row.available ? 'Available' : 'Unavailable'}</span></td>
+            <td data-label="Distance"><span class="library-distance">${distanceText}</span></td>
+            <td data-label="Action"><div class="library-table-actions">
+              ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" aria-label="Open map for ${safe(library.name || 'library')}"><i class="fas fa-map-location-dot" aria-hidden="true"></i><span>Map</span></a>` : ''}
+              ${routeUrl ? `<a href="${routeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm"><i class="fas fa-route" aria-hidden="true"></i><span>Directions</span></a>` : ''}
+              ${loggedIn && row.available ? `<button class="btn btn-primary btn-sm" onclick="borrowFromLib(${Number(bookId)},${Number(library.id)},this)"><i class="fas fa-hand-holding-open" aria-hidden="true"></i><span>Borrow</span></button>` : ''}
+            </div></td>
           </tr>`;
         }).join('');
 
         $('#modal-body').html(`
-          ${userLat?'<p style="font-size:13px;color:var(--text-muted);margin-bottom:12px"><i class="fas fa-location-dot" style="margin-right:4px;color:var(--accent)"></i>Sorted by distance from your location</p>':''}
-          <div class="table-wrap"><table>
-            <thead><tr><th>Library</th><th>Address</th><th>Status</th><th>Distance</th><th>Action</th></tr></thead>
-            <tbody>${tableRows}</tbody>
-          </table></div>`);
+          <div class="library-location-toolbar">
+            <div class="library-location-copy"><span class="library-location-icon"><i class="fas fa-location-dot" aria-hidden="true"></i></span><div><strong>${origin ? 'Sorted by distance' : 'Find libraries near you'}</strong><span>${origin ? 'Distances are approximate and measured in a straight line.' : 'Allow location access to calculate distance and plan a route.'}</span></div></div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setLibraryOrigin()"><i class="fas fa-crosshairs" aria-hidden="true"></i><span>${origin ? 'Update location' : 'Use my location'}</span></button>
+          </div>
+          ${locationError ? `<div class="library-location-feedback" role="status"><i class="fas fa-circle-exclamation" aria-hidden="true"></i><span>${locationError}</span></div>` : ''}
+          ${origin ? '<p class="library-origin-note"><i class="fas fa-circle-info" aria-hidden="true"></i>Distances are straight-line estimates; OpenStreetMap provides road directions.</p>' : ''}
+          <div class="library-table-wrap"><table class="library-table"><thead><tr><th>Library</th><th>Address</th><th>Status</th><th>Distance</th><th>Explore</th></tr></thead><tbody>${tableRows}</tbody></table></div>`);
       };
-      if (navigator.geolocation) {
+      window.setLibraryOrigin = function() {
+        if (!navigator.geolocation) {
+          toast('Location is not available in this browser.', 'warning');
+          return;
+        }
+        const button = document.querySelector('#modal-body .library-location-toolbar button');
+        if (button) { button.disabled = true; button.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i><span>Finding location…</span>'; }
         navigator.geolocation.getCurrentPosition(
-          pos => buildTable(pos.coords.latitude, pos.coords.longitude),
-          ()  => buildTable(null,null), { timeout:4000 });
-      } else buildTable(null,null);
+          position => renderLibraries({ lat: position.coords.latitude, lon: position.coords.longitude }),
+          error => {
+            renderLibraries(null, error.code === 1 ? 'Location access was blocked. Allow it in your browser settings, or open a library map below.' : 'Your location could not be found. You can still open each library map below.');
+          },
+          { enableHighAccuracy: false, maximumAge: 300000, timeout: 10000 }
+        );
+      };
+      renderLibraries(currentOrigin);
     });
     window.borrowFromLib = function(bookId, libId, btn) {
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; btn.disabled = true;
@@ -204,9 +236,9 @@
 
       const canReview = loggedIn && role === 'student';
       const form = !canReview
-        ? `<div style="background:var(--bg);border-radius:8px;padding:12px 14px;margin-top:16px;font-size:13px;color:var(--text-muted)">
-            <i class="fas fa-info-circle" style="margin-right:6px"></i>${!loggedIn||role==='guest'?'Login to write a review.':'Complete a borrowing to write a review.'}
-           </div>`
+        ? (!loggedIn || role === 'guest'
+          ? `<div class="review-signin-prompt"><div class="review-signin-copy"><span class="review-signin-icon"><i class="fas fa-lock" aria-hidden="true"></i></span><div><strong>Join the conversation</strong><span>Sign in to share your review of this book.</span></div></div><button type="button" class="btn btn-primary btn-sm" onclick="showLogin()"><i class="fas fa-arrow-right-to-bracket" aria-hidden="true"></i> Sign in</button></div>`
+          : `<div class="review-signin-prompt"><div class="review-signin-copy"><span class="review-signin-icon"><i class="fas fa-circle-info" aria-hidden="true"></i></span><div><strong>Complete a borrowing to write a review.</strong><span>After returning a book, you can leave a review here.</span></div></div></div>`)
         : `<div style="margin-top:20px;border-top:1px solid var(--border);padding-top:20px">
             <h4 style="font-size:14px;font-weight:700;margin-bottom:12px">Write a Review</h4>
             <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px"><i class="fas fa-info-circle"></i> Only available after completing a borrowing.</p>

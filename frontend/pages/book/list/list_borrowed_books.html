@@ -6,35 +6,61 @@
 </div>
 
 <div id="notif-area"></div>
+<div id="borrowings-summary" class="borrowings-summary" hidden></div>
+<div id="borrowings-filters" class="borrowings-filters" role="group" aria-label="Filter borrowings" hidden></div>
 <div id="borrowed-wrap"><div class="spinner"></div></div>
 
 <style>
 .borrow-card {
-  background: white;
-  border-radius: 14px;
+  background: var(--surface);
+  border-radius: 17px;
   border: 1px solid var(--border);
   display: flex;
-  gap: 16px;
-  padding: 16px;
+  gap: 18px;
+  padding: 17px;
   margin-bottom: 12px;
-  transition: box-shadow .2s, transform .2s;
-  align-items: flex-start;
+  transition: box-shadow .2s, transform .2s, border-color .2s;
+  align-items: center;
+  box-shadow: var(--shadow-sm);
 }
-.borrow-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.09); transform: translateY(-1px); }
+.borrow-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); border-color:#c5d5e7; }
 .borrow-cover {
-  width: 72px; min-width: 72px; height: 100px;
-  border-radius: 8px; overflow: hidden;
-  background: linear-gradient(135deg, #0d1f35, #1e40af);
+  width: 76px; min-width: 76px; height: 108px;
+  border-radius: 10px; overflow: hidden;
+  background: linear-gradient(145deg, #244b73, #0b1c32);
   display: flex; align-items: center; justify-content: center;
-  font-size: 26px; color: rgba(255,255,255,0.4); position: relative;
+  font-size: 25px; color: rgba(255,255,255,0.62); position: relative;
+  box-shadow:0 6px 16px rgba(11,28,50,.16);
 }
 .borrow-cover img { width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0; }
 .borrow-body { flex: 1; min-width: 0; }
-.borrow-title { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
-.borrow-author { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+.borrow-title { font-size: 16px; font-weight: 750; margin-bottom: 3px; letter-spacing:-.02em; }
+.borrow-author { font-size: 12px; color: var(--text-muted); margin-bottom: 11px; }
 .borrow-meta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
 .borrow-meta-item { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
-.borrow-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.borrow-actions { margin-top: 13px; display: flex; gap: 8px; flex-wrap: wrap; align-items:center; }
+.borrow-card-overdue { border-color:#f0b5b5; background:linear-gradient(105deg,#fffafa,var(--surface) 62%); }
+.borrow-card-due-soon { border-color:#efd9a4; background:linear-gradient(105deg,#fffdf5,var(--surface) 62%); }
+.borrow-due { padding:5px 9px; border-radius:99px; background:var(--bg); font-size:11px; font-weight:650; }
+.borrow-due.overdue { background:#fde8e8; color:#b42318!important; }
+.borrow-due.due-soon { background:#fff1c2; color:#8a5a00!important; }
+.borrowings-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 0 18px; }
+.borrow-summary-item { display:flex; align-items:center; gap:12px; padding:14px 16px; border:1px solid var(--border); border-radius:14px; background:var(--surface); }
+.borrow-summary-icon { display:grid; place-items:center; width:38px; height:38px; border-radius:11px; background:#e9f0f8; color:#2d5b88; }
+.borrow-summary-item strong { display:block; font-size:19px; line-height:1.15; }
+.borrow-summary-item span:last-child { color:var(--text-muted); font-size:11px; }
+.borrowings-filters { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:13px; }
+.borrow-filter { padding:7px 12px; border:1px solid var(--border); border-radius:99px; background:var(--surface); color:var(--text-muted); font:inherit; font-size:12px; font-weight:650; cursor:pointer; }
+.borrow-filter:hover,.borrow-filter.is-active { color:#fff; border-color:#244b73; background:#244b73; }
+.borrow-empty { display:grid; justify-items:center; text-align:center; gap:10px; padding:clamp(28px,5vw,48px) 20px; border:1px solid var(--border); border-radius:18px; background:var(--surface); box-shadow:var(--shadow-sm); }
+.borrow-empty-icon { display:grid; place-items:center; width:54px; height:54px; border-radius:16px; background:#eaf0f6; color:#2d5b88; font-size:22px; }
+.borrow-empty h3 { margin:3px 0 0; font-size:18px; color:var(--text); }
+.borrow-empty p { max-width:390px; margin:0 0 6px; color:var(--text-muted); font-size:13px; line-height:1.6; }
+html[data-theme="dark"] .borrow-summary-icon,html[data-theme="dark"] .borrow-empty-icon { background:#263b54; color:#bbd7f4; }
+html[data-theme="dark"] .borrow-card-due-soon { background:linear-gradient(105deg,#302b1d,var(--surface) 62%); }
+html[data-theme="dark"] .borrow-card-overdue { background:linear-gradient(105deg,#342326,var(--surface) 62%); }
+@media(max-width:700px) { .borrowings-summary { grid-template-columns:1fr; gap:8px; } .borrow-summary-item { padding:10px 12px; } }
+@media(max-width:480px) { .borrow-card { align-items:flex-start; gap:12px; padding:12px; } .borrow-cover { width:62px; min-width:62px; height:90px; } .borrow-title { font-size:14px; } .borrow-meta { gap:8px 11px; } }
 </style>
 
 <script>
@@ -46,11 +72,18 @@
   }
   function fmtDate(d) {
     if (!d) return '—';
-    return new Date(d).toLocaleDateString('el-GR',{day:'2-digit',month:'2-digit',year:'numeric'});
+    const locale = window.getLanguage && window.getLanguage() === 'el' ? 'el-GR' : 'en-GB';
+    return new Date(d).toLocaleDateString(locale,{day:'2-digit',month:'short',year:'numeric'});
   }
   function daysLeft(toDate) {
     if (!toDate) return null;
     return Math.ceil((new Date(toDate)-new Date())/(1000*60*60*24));
+  }
+  function safeText(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  }
+  function dueDateLabel(date) {
+    return `<span>Due</span> ${fmtDate(date)}`;
   }
 
   window._handleReturn = function(id, btn) {
@@ -69,59 +102,100 @@
     });
   };
 
-  listBorrowedBooks().then(data => {
+  function renderBorrowings(data) {
     const wrap  = document.getElementById('borrowed-wrap');
     const notif = document.getElementById('notif-area');
-    if (!data||data.error||data.length===0) {
-      wrap.innerHTML = `<div class="empty-state"><div class="empty-icon"><i class="fas fa-bookmark"></i></div>
-        <h3>No borrowings yet</h3><p>Browse the collection and borrow your first book!</p>
-        <button class="btn btn-primary" onclick="navigate('books')"><i class="fas fa-search"></i> Browse Books</button></div>`;
+    const summary = document.getElementById('borrowings-summary');
+    const filters = document.getElementById('borrowings-filters');
+    window._myBorrowingsData = Array.isArray(data) ? data : null;
+    if (!Array.isArray(data)||data.error) {
+      wrap.innerHTML = '<div class="borrow-empty"><span class="borrow-empty-icon"><i class="fas fa-triangle-exclamation"></i></span><h3>Could not load data</h3><p>Please try again in a moment.</p><button class="btn btn-outline btn-sm" onclick="navigate(\'borrowed\')"><i class="fas fa-rotate-right"></i> Retry</button></div>';
       return;
     }
+    if (data.length===0) {
+      summary.hidden = true;
+      filters.hidden = true;
+      wrap.innerHTML = `<div class="borrow-empty"><span class="borrow-empty-icon"><i class="fas fa-book-open"></i></span>
+        <h3>No borrowings yet</h3><p>Your loan requests and borrowed books will appear here. Browse the catalog to find your next read.</p>
+        <button class="btn btn-primary" onclick="navigate('books')"><i class="fas fa-magnifying-glass"></i> Browse Books</button></div>`;
+      return;
+    }
+
+    const activeCount = data.filter(b=>b.status==='borrowed').length;
+    const requestedCount = data.filter(b=>b.status==='requested').length;
+    const returnedCount = data.filter(b=>b.status==='returned'||b.status==='successEnd').length;
+    summary.hidden = false;
+    summary.innerHTML = `
+      <div class="borrow-summary-item"><span class="borrow-summary-icon"><i class="fas fa-book-open"></i></span><div><strong>${activeCount}</strong><span>Active loans</span></div></div>
+      <div class="borrow-summary-item"><span class="borrow-summary-icon"><i class="fas fa-clock"></i></span><div><strong>${requestedCount}</strong><span>Awaiting approval</span></div></div>
+      <div class="borrow-summary-item"><span class="borrow-summary-icon"><i class="fas fa-check"></i></span><div><strong>${returnedCount}</strong><span>Returned or completed</span></div></div>`;
+    const filtersList = [
+      ['all','All',data.length],['requested','Requested',requestedCount],['borrowed','Active',activeCount],['returned','Returned',returnedCount]
+    ];
+    filters.hidden = false;
+    filters.innerHTML = filtersList.map(([key,label,count])=>`<button type="button" class="borrow-filter${key==='all'?' is-active':''}" aria-pressed="${key==='all'}" onclick="filterMyBorrowings('${key}',this)">${label}<span>${count}</span></button>`).join('');
     const expiring = data.filter(b=>b.status==='borrowed'&&b.toDate&&daysLeft(b.toDate)<=3&&daysLeft(b.toDate)>=0);
     if (expiring.length>0) {
       notif.innerHTML = expiring.map(b=>`
-        <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:10px;padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;gap:12px;font-size:14px;color:#92400e">
-          <i class="fas fa-exclamation-triangle" style="font-size:18px;color:#d97706"></i>
-          <div><strong>${b.title}</strong> is due in <strong>${daysLeft(b.toDate)} day${daysLeft(b.toDate)!==1?'s':''}</strong> (${fmtDate(b.toDate)}). Please return it soon!</div>
+        <div class="borrowing-notice">
+          <i class="fas fa-circle-exclamation"></i>
+          <div><strong data-no-translate>${safeText(b.title)}</strong> <span>is due in</span> <strong>${daysLeft(b.toDate)} ${daysLeft(b.toDate)===1?'day':'days'}</strong> <span>(</span><time>${fmtDate(b.toDate)}</time><span>).</span> <span>Please return it soon!</span></div>
         </div>`).join('');
     }
 
-    wrap.innerHTML = data.map(b => {
+    window.filterMyBorrowings = function(status, button) {
+      filters.querySelectorAll('.borrow-filter').forEach(item=>{item.classList.remove('is-active');item.setAttribute('aria-pressed','false');});
+      button.classList.add('is-active');
+      button.setAttribute('aria-pressed','true');
+      drawBorrowingCards(status==='all'?data:data.filter(item=>status==='returned'?['returned','successEnd'].includes(item.status):item.status===status));
+    };
+
+    function drawBorrowingCards(rows) {
+      wrap.innerHTML = rows.length ? rows.map(b => {
       const days = daysLeft(b.toDate);
       const dueSoon = b.status==='borrowed'&&days!==null&&days<=3&&days>=0;
       const overdue = b.status==='borrowed'&&days!==null&&days<0;
-      const extra = overdue ? 'border-color:#fca5a5;background:#fff5f5' : dueSoon ? 'border-color:#fde68a;background:#fffbeb' : '';
+      const extra = overdue ? 'borrow-card-overdue' : dueSoon ? 'borrow-card-due-soon' : '';
+      const dueLabel = overdue
+        ? (window.getLanguage&&window.getLanguage()==='el'?`Εκπρόθεσμο κατά ${Math.abs(days)} ημέρες`:`Overdue by ${Math.abs(days)} days`)
+        : dueSoon
+          ? (window.getLanguage&&window.getLanguage()==='el'?`Λήγει σε ${days} ημέρες`:`Due in ${days} days`)
+        : dueDateLabel(b.toDate);
       return `
-      <div class="borrow-card" style="${extra}">
-        <div class="borrow-cover">
+      <article class="borrow-card ${extra}">
+          <div class="borrow-cover">
           <i class="fas fa-book"></i>
-          ${b.photo ? `<img src="${b.photo}" alt="${b.title}" onerror="this.remove()">` : ''}
+          ${b.photo ? `<img src="${safeText(b.photo)}" alt="${safeText(b.title)}" data-no-translate onerror="this.remove()">` : ''}
         </div>
         <div class="borrow-body">
-          <div class="borrow-title">${b.title||'Untitled'}</div>
-          <div class="borrow-author"><i class="fas fa-pen-nib" style="margin-right:4px;opacity:.5;font-size:10px"></i>${b.authors||'Unknown Author'}</div>
+          <div class="borrow-title" data-no-translate>${safeText(b.title||'Untitled')}</div>
+          <div class="borrow-author"><i class="fas fa-pen-nib" style="margin-right:4px;opacity:.5;font-size:10px"></i>${b.authors ? `<span data-no-translate>${safeText(b.authors)}</span>` : 'Unknown Author'}</div>
           <div class="borrow-meta">
             <div class="borrow-meta-item">${statusBadge(b.status)}${overdue?' <span style="color:#dc2626;font-size:11px;font-weight:700;margin-left:4px">OVERDUE</span>':''}</div>
             <div class="borrow-meta-item"><i class="fas fa-calendar-alt"></i> ${fmtDate(b.fromDate||b.createdAt)}</div>
-            <div class="borrow-meta-item">
-              <i class="fas fa-calendar-check" style="color:${overdue?'#dc2626':dueSoon?'#d97706':'inherit'}"></i>
-              <span style="color:${overdue?'#dc2626':dueSoon?'#d97706':'inherit'}">Due ${fmtDate(b.toDate)}</span>
-            </div>
+            <span class="borrow-due ${overdue?'overdue':dueSoon?'due-soon':''}"><i class="fas fa-calendar-check"></i> ${dueLabel}</span>
             ${b.isbn ? `<div class="borrow-meta-item"><i class="fas fa-barcode"></i> ${b.isbn}</div>` : ''}
           </div>
           <div class="borrow-actions">
             ${b.status==='borrowed' ? `<button class="btn btn-outline btn-sm" onclick="_handleReturn(${b.id},this)"><i class="fas fa-undo"></i> Return Book</button>` : ''}
-            ${b.status==='successEnd' ? `<button class="btn btn-ghost btn-sm" onclick="openReviews(${b.book_id},'${(b.title||'').replace(/'/g,"\\'")}')"><i class="fas fa-star"></i> Write Review</button>` : ''}
+            ${b.status==='successEnd' ? `<button class="btn btn-ghost btn-sm" onclick="openReviews(${Number(b.book_id)}, ${safeText(JSON.stringify(String(b.title||'')))})"><i class="fas fa-star"></i> Write Review</button>` : ''}
             ${b.status==='requested' ? `<span style="font-size:12px;color:var(--text-muted);background:var(--bg);padding:6px 10px;border-radius:6px;display:inline-flex;align-items:center;gap:6px"><i class="fas fa-clock"></i> Awaiting librarian approval</span>` : ''}
             ${b.status==='returned' ? `<span style="font-size:12px;color:#059669;background:#ecfdf5;padding:6px 10px;border-radius:6px;display:inline-flex;align-items:center;gap:6px"><i class="fas fa-check"></i> Awaiting return confirmation</span>` : ''}
           </div>
         </div>
-      </div>`;
-    }).join('');
-  }).catch(()=>{
+      </article>`;
+      }).join('') : '<div class="borrow-empty"><h3>No borrowings in this category</h3><p>Choose another filter to see more of your borrowing history.</p></div>';
+    }
+    drawBorrowingCards(data);
+  }
+
+  window.filterMyBorrowings = window.filterMyBorrowings || function() {};
+  window.addEventListener('library-language-change', () => {
+    if (Array.isArray(window._myBorrowingsData)) renderBorrowings(window._myBorrowingsData);
+  });
+  listBorrowedBooks().then(renderBorrowings).catch(()=>{
     document.getElementById('borrowed-wrap').innerHTML =
-      '<div class="empty-state"><div class="empty-icon"><i class="fas fa-exclamation-triangle"></i></div><h3>Could not load data</h3></div>';
+      '<div class="borrow-empty"><span class="borrow-empty-icon"><i class="fas fa-triangle-exclamation"></i></span><h3>Could not load data</h3><p>Please try again in a moment.</p><button class="btn btn-outline btn-sm" onclick="navigate(\'borrowed\')">Retry</button></div>';
   });
 
   window.openReviews = function(bookId, title) {

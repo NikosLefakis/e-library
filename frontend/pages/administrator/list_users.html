@@ -95,11 +95,11 @@
     wrap.innerHTML = list.map(u => {
       const name = [u.firstname, u.lastname].filter(Boolean).join(' ') || '—';
       const avatarContent = u.photo
-        ? `<img src="${u.photo}">`
+        ? `<img src="${u.photo}" alt="${u.username || 'User'} avatar">`
         : getInitial(u);
       return `
       <div class="user-card" id="user-row-${u.id}">
-        <div class="user-avatar-sm">${typeof avatarContent === 'string' && !u.photo ? avatarContent : `<img src="${u.photo}" onerror="this.parentElement.textContent='${getInitial(u)}'">`}</div>
+        <div class="user-avatar-sm">${typeof avatarContent === 'string' && !u.photo ? avatarContent : `<img src="${u.photo}" alt="${u.username || 'User'} avatar" onerror="this.parentElement.textContent='${getInitial(u)}'">`}</div>
         <div class="user-info-col">
           <div class="user-name">${u.username||'—'} ${roleBadge(u.role)}</div>
           <div class="user-sub">${name}${u.email ? ' · ' + u.email : ''}</div>

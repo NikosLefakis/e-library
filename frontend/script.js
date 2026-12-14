@@ -29,6 +29,106 @@ function startClock() {
   tick();
   if (window._libraryClock) clearInterval(window._libraryClock);
   window._libraryClock = setInterval(tick, 30000);
+  window.refreshLibraryClock = tick;
+}
+window.addEventListener('library-language-change', () => {
+  window.refreshLibraryClock?.();
+  updateSidebarControls();
+});
+
+const SIDEBAR_MIN_WIDTH = 84;
+const SIDEBAR_MAX_WIDTH = 360;
+const SIDEBAR_COMPACT_THRESHOLD = 150;
+const SIDEBAR_DEFAULT_WIDTH = 268;
+let lastExpandedSidebarWidth = SIDEBAR_DEFAULT_WIDTH;
+
+function updateSidebarControls(width = parseInt(getComputedStyle(document.body).getPropertyValue('--sidebar-w'), 10) || SIDEBAR_DEFAULT_WIDTH) {
+  const collapsed = width < SIDEBAR_COMPACT_THRESHOLD;
+  document.body.classList.toggle('sidebar-collapsed', collapsed);
+  const toggle = document.getElementById('sidebar-collapse-toggle');
+  if (toggle) {
+    const language = window.getLanguage?.() || 'en';
+    const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+    const icon = toggle.querySelector('i');
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    toggle.setAttribute('aria-label', language === 'el' ? (collapsed ? 'Ανάπτυξη πλευρικής γραμμής' : 'Σύμπτυξη πλευρικής γραμμής') : label);
+    toggle.title = toggle.getAttribute('aria-label');
+    if (icon) icon.className = 'fas ' + (collapsed ? 'fa-angles-right' : 'fa-angles-left');
+  }
+  const handle = document.getElementById('sidebar-resize-handle');
+  if (handle) handle.setAttribute('aria-valuenow', String(Math.round(width)));
+}
+
+function setSidebarWidth(width, persist = true) {
+  const next = Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, Math.round(width)));
+  document.body.style.setProperty('--sidebar-w', `${next}px`);
+  updateSidebarControls(next);
+  if (persist) {
+    if (next >= SIDEBAR_COMPACT_THRESHOLD) lastExpandedSidebarWidth = next;
+    try {
+      localStorage.setItem('elibrary-sidebar-width', String(next));
+      localStorage.setItem('elibrary-sidebar-expanded-width', String(lastExpandedSidebarWidth));
+    } catch (_) {}
+  }
+  return next;
+}
+
+function setSidebarCollapsed(collapsed) {
+  let width = parseInt(getComputedStyle(document.body).getPropertyValue('--sidebar-w'), 10) || SIDEBAR_DEFAULT_WIDTH;
+  if (collapsed) {
+    if (width >= SIDEBAR_COMPACT_THRESHOLD) lastExpandedSidebarWidth = width;
+    width = SIDEBAR_MIN_WIDTH;
+  } else {
+    width = Math.max(SIDEBAR_COMPACT_THRESHOLD, lastExpandedSidebarWidth || SIDEBAR_DEFAULT_WIDTH);
+  }
+  setSidebarWidth(width);
+}
+window.toggleSidebar = function() {
+  setSidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'));
+};
+try {
+  lastExpandedSidebarWidth = Number(localStorage.getItem('elibrary-sidebar-expanded-width')) || SIDEBAR_DEFAULT_WIDTH;
+  setSidebarWidth(Number(localStorage.getItem('elibrary-sidebar-width')) || SIDEBAR_DEFAULT_WIDTH, false);
+} catch (_) { setSidebarWidth(SIDEBAR_DEFAULT_WIDTH, false); }
+
+const sidebarResizeHandle = document.getElementById('sidebar-resize-handle');
+if (sidebarResizeHandle) {
+  let resizingSidebar = false;
+  sidebarResizeHandle.addEventListener('pointerdown', event => {
+    if (window.innerWidth <= 760 || event.button !== 0) return;
+    resizingSidebar = true;
+    sidebarResizeHandle.classList.add('is-dragging');
+    document.body.classList.add('sidebar-resizing');
+    sidebarResizeHandle.setPointerCapture(event.pointerId);
+    setSidebarWidth(event.clientX, false);
+    event.preventDefault();
+  });
+  sidebarResizeHandle.addEventListener('pointermove', event => {
+    if (resizingSidebar) setSidebarWidth(event.clientX, false);
+  });
+  const finishSidebarResize = event => {
+    if (!resizingSidebar) return;
+    resizingSidebar = false;
+    sidebarResizeHandle.classList.remove('is-dragging');
+    document.body.classList.remove('sidebar-resizing');
+    if (sidebarResizeHandle.hasPointerCapture(event.pointerId)) sidebarResizeHandle.releasePointerCapture(event.pointerId);
+    setSidebarWidth(parseInt(getComputedStyle(document.body).getPropertyValue('--sidebar-w'), 10) || SIDEBAR_DEFAULT_WIDTH);
+  };
+  sidebarResizeHandle.addEventListener('pointerup', finishSidebarResize);
+  sidebarResizeHandle.addEventListener('pointercancel', finishSidebarResize);
+  sidebarResizeHandle.addEventListener('keydown', event => {
+    const current = parseInt(getComputedStyle(document.body).getPropertyValue('--sidebar-w'), 10) || SIDEBAR_DEFAULT_WIDTH;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      setSidebarWidth(current + (event.key === 'ArrowRight' ? 16 : -16));
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      setSidebarWidth(SIDEBAR_MIN_WIDTH);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      setSidebarWidth(SIDEBAR_MAX_WIDTH);
+    }
+  });
 }
 
 // ─── Auth ────────────────────────────────────────────────────────────────────
@@ -55,21 +155,21 @@ function showApp() {
 
   const role   = getCookie('user_role') || 'guest';
   const userId = getCookie('user_id');
+  $('#sidebar-profile-button').prop('disabled', !userId).attr('aria-disabled', String(!userId));
 
   $('#sb-role').text(role.charAt(0).toUpperCase() + role.slice(1));
 
   // Reset topbar user state
   $('#topbar-user-name').text('Guest');
   $('#topbar-avatar').text('G');
-  $('.topbar-user-pill').removeAttr('onclick').attr({
+  $('#topbar-account-toggle').prop('disabled', true).attr({
     'aria-disabled': 'true',
     title: 'Guest account'
   }).addClass('guest-user-pill');
 
   if (userId) {
     $('#footer-borrowed, #footer-profile').show();
-    $('.topbar-user-pill').attr({
-      onclick: "navigate('profile')",
+    $('#topbar-account-toggle').prop('disabled', false).attr({
       'aria-disabled': 'false',
       title: 'My Profile'
     }).removeClass('guest-user-pill');
@@ -80,7 +180,7 @@ function showApp() {
 
       // Sidebar avatar
       if (info.photo) {
-        $('#sb-avatar').html('<img src="' + info.photo + '" style="width:38px;height:38px;border-radius:50%;object-fit:cover;display:block">');
+        $('#sb-avatar').html('<img src="' + info.photo + '" alt="' + name.replace(/[&<>"']/g, '') + '" style="width:38px;height:38px;border-radius:50%;object-fit:cover;display:block">');
       } else {
         $('#sb-avatar').text(name.charAt(0).toUpperCase());
       }
@@ -88,7 +188,7 @@ function showApp() {
       // Topbar user pill
       $('#topbar-user-name').text(info.firstname || info.username || 'User');
       if (info.photo) {
-        $('#topbar-avatar').html('<img src="' + info.photo + '">');
+        $('#topbar-avatar').html('<img src="' + info.photo + '" alt="' + name.replace(/[&<>"']/g, '') + '">');
       } else {
         $('#topbar-avatar').text(name.charAt(0).toUpperCase());
       }
@@ -141,6 +241,7 @@ const PAGE_ROLES = {
 
 function navigate(page) {
   if (!routes[page]) return;
+  closeAccountMenu();
   const role = getCookie('user_role') || 'guest';
   const needsAccount = page === 'profile' || page === 'borrowed';
   const allowed = (!needsAccount || !!getCookie('user_id')) &&
@@ -163,6 +264,30 @@ function navigate(page) {
   document.body.classList.remove('nav-open');
   updateTopbar(page);
 }
+
+window.toggleAccountMenu = function(event) {
+  event?.stopPropagation();
+  const toggle = document.getElementById('topbar-account-toggle');
+  const menu = document.getElementById('topbar-account-menu');
+  if (!toggle || !menu || toggle.disabled) return;
+  const open = menu.hidden;
+  menu.hidden = !open;
+  toggle.setAttribute('aria-expanded', String(open));
+};
+
+window.closeAccountMenu = function() {
+  const toggle = document.getElementById('topbar-account-toggle');
+  const menu = document.getElementById('topbar-account-menu');
+  if (menu) menu.hidden = true;
+  if (toggle) toggle.setAttribute('aria-expanded', 'false');
+};
+
+document.addEventListener('click', event => {
+  if (!event.target.closest('#topbar-account')) closeAccountMenu();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeAccountMenu();
+});
 
 window.openBookDetail = function(bookId) {
   sessionStorage.setItem('selected-book-id', String(bookId));
@@ -202,14 +327,14 @@ async function initializeBookDetail(bookId) {
     const availableCountLabel = window.getLanguage && window.getLanguage() === 'el'
       ? `${availableCount} διαθέσιμα αντίτυπα`
       : `${availableCount} available copies`;
-    const image = book.photo ? `<img src="${escapeBookText(book.photo)}" alt="${escapeBookText(book.title)}" onerror="this.remove()">` : '<div class="detail-cover-fallback"><i class="fas fa-book-open"></i></div>';
+    const image = book.photo ? `<img src="${escapeBookText(book.photo)}" alt="${escapeBookText(book.title)}" data-no-translate onerror="this.remove()">` : '<div class="detail-cover-fallback"><i class="fas fa-book-open"></i></div>';
     root.innerHTML = `
       <section class="book-detail-hero">
         <div class="detail-cover">${image}<span class="detail-cover-shade"></span></div>
         <div class="detail-summary">
           <div class="detail-eyebrow"><i class="fas fa-book-open"></i> Book details</div>
-          <h2>${escapeBookText(book.title || 'Untitled')}</h2>
-          <p class="detail-authors"><i class="fas fa-pen-nib"></i> ${escapeBookText(book.authors || 'Unknown Author')}</p>
+          <h2 data-no-translate>${escapeBookText(book.title || 'Untitled')}</h2>
+          <p class="detail-authors"><i class="fas fa-pen-nib"></i> <span data-no-translate>${escapeBookText(book.authors || 'Unknown Author')}</span></p>
           ${book.genre ? `<span class="detail-genre">${escapeBookText(book.genre)}</span>` : ''}
           <p class="detail-description">${escapeBookText(book.description || 'No description available.')}</p>
           <div class="detail-actions">
@@ -274,8 +399,12 @@ function openModal(title, html) {
 }
 function closeModal() {
   $('#modal-overlay').hide();
+  $('#modal-box').removeClass('modal-libraries');
   $('#modal-body').html('');
 }
+$('#modal-overlay').on('click', function(event) {
+  if (event.target === this) closeModal();
+});
 
 function toast(msg, type) {
   type = type || 'success';
@@ -307,6 +436,16 @@ function logout() {
     $('#load').load('pages/authentication/login.html');
   });
 }
+
+function showLogin() {
+  closeAccountMenu();
+  closeModal();
+  sessionStorage.removeItem('auth_user_id');
+  sessionStorage.removeItem('auth_user_role');
+  showAuth();
+  $('#load').load('pages/authentication/login.html');
+}
+window.showLogin = showLogin;
 
 function toggleMobileNav() { document.body.classList.toggle('nav-open'); }
 $(document).on('click', function(event) {

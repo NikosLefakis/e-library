@@ -60,7 +60,7 @@
             ${lib.lat && lib.lon ? `<div class="lib-coords"><i class="fas fa-crosshairs" style="margin-right:4px;opacity:.5"></i>${lib.lat}, ${lib.lon}</div>` : ''}
           </div>
           <div class="lib-actions">
-            ${lib.lat && lib.lon ? `<a href="https://www.openstreetmap.org/?mlat=${lib.lat}&mlon=${lib.lon}&zoom=16" target="_blank" class="btn btn-ghost btn-sm" title="View on map"><i class="fas fa-map"></i></a>` : ''}
+            ${lib.lat && lib.lon ? `<a href="https://www.openstreetmap.org/?mlat=${lib.lat}&mlon=${lib.lon}&zoom=16" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" title="View on map"><i class="fas fa-map"></i></a>` : ''}
             <button class="btn btn-outline btn-sm" onclick="openViewBooks(${lib.id}, '${lib.name.replace(/'/g,"\\'")}')">
               <i class="fas fa-book"></i> Books
             </button>
@@ -125,7 +125,7 @@
         const b = r.book || {};
         return `<tr>
           <td>
-            ${b.photo ? `<img src="${b.photo}" style="width:32px;height:44px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:8px" onerror="this.remove()">` : ''}
+            ${b.photo ? `<img src="${b.photo}" alt="${b.title || 'Book'} cover" style="width:32px;height:44px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:8px" onerror="this.remove()">` : ''}
             <strong>${b.title||'—'}</strong>
           </td>
           <td style="font-size:13px;color:var(--text-muted)">${b.authors||'—'}</td>
