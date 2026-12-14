@@ -13,7 +13,8 @@ const accounts = [
     role: 'student',
     firstname: 'Test',
     lastname: 'Reader',
-    email: 'testuser@example.local'
+    email: 'testuser@example.local',
+    photo: null
   },
   {
     username: 'testadmin',
@@ -21,7 +22,8 @@ const accounts = [
     role: 'administrator',
     firstname: 'Test',
     lastname: 'Admin',
-    email: 'testadmin@example.local'
+    email: 'testadmin@example.local',
+    photo: null
   }
 ];
 
@@ -40,10 +42,14 @@ async function seedTestAccounts() {
   }
 }
 
-seedTestAccounts()
-  .then(() => db.close())
-  .catch(async error => {
-    console.error(error);
-    await db.close();
-    process.exitCode = 1;
-  });
+module.exports = seedTestAccounts;
+
+if (require.main === module) {
+  seedTestAccounts()
+    .then(() => db.close())
+    .catch(async error => {
+      console.error(error);
+      await db.close();
+      process.exitCode = 1;
+    });
+}

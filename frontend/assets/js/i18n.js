@@ -26,6 +26,8 @@
     'Dark': 'Σκούρο', 'Dark mode': 'Σκούρα εμφάνιση', 'Light': 'Φωτεινό', 'Light mode': 'Φωτεινή εμφάνιση',
     'Switch to dark mode': 'Ενεργοποίηση σκούρας εμφάνισης', 'Switch to light mode': 'Ενεργοποίηση φωτεινής εμφάνισης',
     'Your digital library portal': 'Η ψηφιακή βιβλιοθήκη σου', 'User Login': 'Σύνδεση χρήστη', 'Admin Portal': 'Πύλη διαχειριστή',
+    'Try a demo account': 'Δοκίμασε έναν λογαριασμό επίδειξης', 'Local sample accounts for exploring the app': 'Τοπικοί δοκιμαστικοί λογαριασμοί για περιήγηση στην εφαρμογή',
+    'Student': 'Φοιτητής', 'Admin': 'Διαχειριστής', 'Guest': 'Επισκέπτης',
     'Username': 'Όνομα χρήστη', 'Password': 'Κωδικός πρόσβασης', 'Sign In': 'Σύνδεση', 'OR': 'Ή',
     'Continue as Guest': 'Συνέχεια ως επισκέπτης', "Don't have an account?": 'Δεν έχεις λογαριασμό;',
     'Sign Up': 'Εγγραφή', 'Forgot password?': 'Ξέχασες τον κωδικό;', 'Admin / Librarian Portal': 'Πύλη διαχειριστή / βιβλιοθηκονόμου',

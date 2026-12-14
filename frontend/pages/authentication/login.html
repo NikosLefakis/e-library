@@ -31,6 +31,18 @@
     </button>
   </div>
 
+  <section class="demo-access" aria-labelledby="demo-access-title">
+    <div class="demo-access-heading">
+      <div><strong id="demo-access-title">Try a demo account</strong><span>Local sample accounts for exploring the app</span></div>
+      <i class="fas fa-flask" aria-hidden="true"></i>
+    </div>
+    <div class="demo-access-actions">
+      <button type="button" class="btn btn-outline btn-sm" onclick="demoLogin('student')"><i class="fas fa-user-graduate" aria-hidden="true"></i> Student</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="demoLogin('admin')"><i class="fas fa-shield-halved" aria-hidden="true"></i> Admin</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="guestLogin()"><i class="fas fa-user-clock" aria-hidden="true"></i> Guest</button>
+    </div>
+  </section>
+
   <!-- User login -->
   <div id="panel-user">
     <form id="login-form-user">
@@ -52,16 +64,6 @@
         <i class="fas fa-sign-in-alt"></i> Sign In
       </button>
     </form>
-
-    <div style="display:flex;align-items:center;gap:10px;margin:14px 0">
-      <hr style="flex:1;border:none;border-top:1px solid var(--border)">
-      <span style="font-size:11px;color:var(--text-muted)">OR</span>
-      <hr style="flex:1;border:none;border-top:1px solid var(--border)">
-    </div>
-
-    <button type="button" class="btn btn-outline btn-block" onclick="guestLogin()" style="padding:10px;font-size:13px;margin-bottom:14px">
-      <i class="fas fa-user-clock"></i> Continue as Guest
-    </button>
 
     <div class="login-links">
       <p class="login-signup-text">
@@ -106,6 +108,15 @@
 </div>
 
 <script>
+  function demoLogin(role) {
+    const admin = role === 'admin';
+    switchTab(admin ? 'admin' : 'user');
+    const form = document.querySelector(admin ? '#login-form-admin' : '#login-form-user');
+    form.elements.username.value = admin ? 'testadmin' : 'testuser';
+    form.elements.password.value = admin ? 'TestAdmin123!' : 'TestUser123!';
+    $(form).trigger('submit');
+  }
+
   function switchTab(tab) {
     const isAdmin = tab === 'admin';
     $('#panel-user').toggle(!isAdmin);

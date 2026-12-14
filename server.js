@@ -5,6 +5,7 @@ const cors = require('cors');
 const session = require('express-session');
 const seedLibraries = require('./seed-libraries');
 const seedBooks = require('./seed-books');
+const seedTestAccounts = require('./seed-test-accounts');
 
 if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
   throw new Error('SESSION_SECRET must be set in production.');
@@ -29,6 +30,7 @@ db.sync().then(async () => {
   if (process.env.NODE_ENV !== 'production') {
     await seedLibraries();
     await seedBooks();
+    await seedTestAccounts();
   }
   app.listen(port, () => console.log(`E-Library server running on port ${port}`));
 }).catch(error => {

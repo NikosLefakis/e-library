@@ -1120,7 +1120,15 @@ body.sidebar-resizing .sidebar,body.sidebar-resizing .main-content,body.sidebar-
 .library-table-actions .btn { min-height:32px; }
 .review-signin-prompt { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:15px; margin-top:16px; border:1px solid var(--border); border-radius:15px; background:linear-gradient(120deg,rgba(49,95,142,.07),rgba(226,165,119,.08)); }
 .review-signin-prompt .btn { flex:0 0 auto; }
-html[data-theme="dark"] .library-location-toolbar,html[data-theme="dark"] .review-signin-prompt { background:linear-gradient(120deg,rgba(79,132,184,.13),rgba(226,165,119,.08)); }
+.demo-access { padding:13px; margin:0 0 16px; border:1px solid var(--border); border-radius:14px; background:linear-gradient(125deg,rgba(49,95,142,.06),rgba(226,165,119,.07)); }
+.demo-access-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:11px; }
+.demo-access-heading > div { display:grid; gap:2px; }
+.demo-access-heading strong { color:var(--text); font-size:12px; }
+.demo-access-heading span { color:var(--text-muted); font-size:11px; }
+.demo-access-heading > i { color:var(--primary-light); }
+.demo-access-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+.demo-access-actions .btn { justify-content:center; gap:5px; padding:8px 5px; font-size:11px; }
+html[data-theme="dark"] .library-location-toolbar,html[data-theme="dark"] .review-signin-prompt,html[data-theme="dark"] .demo-access { background:linear-gradient(120deg,rgba(79,132,184,.13),rgba(226,165,119,.08)); }
 html[data-theme="dark"] .library-table tbody tr:hover { background:rgba(255,255,255,.035); }
 .sidebar,.app-footer { isolation:isolate; }
 .sidebar::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.34; background-image:radial-gradient(circle,rgba(223,237,255,.32) 1px,transparent 1.6px),radial-gradient(ellipse at 86% 30%,rgba(101,157,214,.14),transparent 40%); background-size:43px 43px,100% 100%; background-position:8px 13px,0 0; }

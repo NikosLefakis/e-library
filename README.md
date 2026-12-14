@@ -30,7 +30,7 @@ npm install
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000). In development, the server creates the sample libraries and book collection before listening, so the catalogue is ready on first load. The seed operations are safe to run again:
+Open [http://localhost:3000](http://localhost:3000). In development, the server prepares the sample libraries, book collection, and Student/Admin demo accounts before listening, so the app is ready to explore on first load. The seed operations are safe to run again:
 
 ```bash
 node seed-libraries.js
@@ -39,13 +39,26 @@ npm run seed:test-accounts
 npm run seed:reviews
 ```
 
+### How to view the app
+
+The repository does not currently have a hosted live demo. To view it on your computer, clone this repository, install dependencies, and start the development server:
+
+```bash
+git clone https://github.com/NikosLefakis/e-library.git
+cd e-library
+npm install
+npm start
+```
+
+Then open [http://localhost:3000](http://localhost:3000). The login screen includes one-click **Student**, **Admin**, and **Guest** demo access. The catalogue, sample libraries, and two local demo accounts are seeded automatically when the app starts outside production. The guest preview does not need an account.
+
 The sample-review seeder adds up to eight reviews to randomly selected books using the local student test account. It is idempotent and refuses to run in production. Run the test-account seed before it if `testuser` does not exist.
 
 The database is stored in `db.sqlite` in the project root and is ignored by Git.
 
 ## Local test accounts
 
-Create or reset the accounts with `npm run seed:test-accounts`.
+The accounts are created or reset automatically at local development startup. You can also create or reset them directly with `npm run seed:test-accounts`.
 
 | Role | Username | Password |
 | --- | --- | --- |
@@ -53,6 +66,8 @@ Create or reset the accounts with `npm run seed:test-accounts`.
 | Administrator | `testadmin` | `TestAdmin123!` |
 
 These accounts are for local testing only. The seed command refuses to run when `NODE_ENV=production`.
+
+The **Student demo** and **Admin demo** buttons on the login screen use these same local seed accounts. Choose **Guest** to browse the catalogue without signing in; guest sessions cannot borrow books or submit reviews.
 
 ## Project layout
 
