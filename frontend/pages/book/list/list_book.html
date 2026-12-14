@@ -1,6 +1,6 @@
 <div class="flex-between mb-6">
   <div>
-    <h2 style="font-size:20px;font-weight:800;margin-bottom:4px">📚 Book Collection</h2>
+    <h2 style="font-size:20px;font-weight:800;margin-bottom:4px"><i class="fas fa-book-open" aria-hidden="true"></i> Book Collection</h2>
     <p class="text-muted" id="books-count">Loading…</p>
   </div>
   <div id="role-actions"></div>
@@ -73,7 +73,7 @@
       return;
     }
     grid.innerHTML = list.map(b => `
-      <div class="book-card">
+      <div class="book-card" onclick="openBookDetail(${b.id})" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openBookDetail(${b.id})}" aria-label="Open details for ${b.title || 'book'}">
         <div class="book-cover">
           ${b.photo ? `<img src="${b.photo}" alt="${b.title}" onerror="this.style.display='none'">` : ''}
           <i class="fas fa-book" style="position:relative"></i>
@@ -90,17 +90,18 @@
           ${b.description ? `<p class="book-desc">${b.description}</p>` : ''}
         </div>
         <div class="book-actions">
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openBookDetail(${b.id})"><i class="fas fa-circle-info"></i> View details</button>
           ${loggedIn
-            ? `<button class="btn btn-primary btn-sm" onclick="handleBorrow(${b.id},this)"><i class="fas fa-hand-holding-open"></i> Borrow</button>`
+            ? `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();handleBorrow(${b.id},this)"><i class="fas fa-hand-holding-open"></i> Borrow</button>`
             : `<span style="font-size:12px;color:var(--text-muted)"><i class="fas fa-lock" style="margin-right:4px"></i>Login to borrow</span>`
           }
-          <button class="btn btn-ghost btn-sm" onclick="openLibraries(${b.id},'${(b.title||'').replace(/'/g,"\\'")}')">
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openLibraries(${b.id},'${(b.title||'').replace(/'/g,"\\'")}')">
             <i class="fas fa-map-location-dot"></i> Libraries
           </button>
-          <button class="btn btn-ghost btn-sm" onclick="openReviews(${b.id},'${(b.title||'Book').replace(/'/g,"\\'")}')">
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openReviews(${b.id},'${(b.title||'Book').replace(/'/g,"\\'")}')">
             <i class="fas fa-star"></i> Reviews
           </button>
-          ${b.url ? `<a href="${b.url}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm"><i class="fas fa-external-link-alt"></i></a>` : ''}
+          ${b.url ? `<a href="${b.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn btn-ghost btn-sm"><i class="fas fa-external-link-alt"></i></a>` : ''}
         </div>
       </div>`).join('');
   }
@@ -190,7 +191,7 @@
     const loggedIn = !!getCookie('user_id');
     const role = getCookie('user_role');
     getBookReviews(bookId).then(reviews => {
-      const stars = n => '★'.repeat(n||0)+'☆'.repeat(5-(n||0));
+      const stars = n => '<i class="fas fa-star"></i>'.repeat(n||0)+'<i class="far fa-star"></i>'.repeat(5-(n||0));
       const list = (reviews&&reviews.length)
         ? reviews.map(r=>`<div style="padding:14px 0;border-bottom:1px solid var(--border)">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
@@ -210,7 +211,7 @@
             <h4 style="font-size:14px;font-weight:700;margin-bottom:12px">Write a Review</h4>
             <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px"><i class="fas fa-info-circle"></i> Only available after completing a borrowing.</p>
             <div style="display:flex;gap:8px;margin-bottom:12px" id="star-row">
-              ${[1,2,3,4,5].map(n=>`<button type="button" onclick="setScore(${n})" data-star="${n}" style="background:none;border:none;font-size:22px;color:var(--border);cursor:pointer;padding:0;transition:color .15s">★</button>`).join('')}
+              ${[1,2,3,4,5].map(n=>`<button type="button" onclick="setScore(${n})" data-star="${n}" aria-label="${n} stars" style="background:none;border:none;font-size:20px;color:var(--border);cursor:pointer;padding:0;transition:color .15s"><i class="far fa-star" aria-hidden="true"></i></button>`).join('')}
             </div>
             <input type="hidden" id="review-score" value="">
             <textarea id="review-text" class="form-control" rows="3" placeholder="Share your thoughts…" style="margin-bottom:12px"></textarea>
@@ -242,7 +243,10 @@
 
   listBooks().then(books => {
     _books = books || [];
-    document.getElementById('books-count').textContent = `${_books.length} book${_books.length!==1?'s':''} in the collection`;
+    const greek = window.getLanguage && window.getLanguage() === 'el';
+    document.getElementById('books-count').textContent = greek
+      ? `${_books.length} βιβλία στη συλλογή`
+      : `${_books.length} books in the collection`;
     const genres = [...new Set(_books.map(b=>b.genre).filter(Boolean))].sort();
     const sel = document.getElementById('genre-filter');
     genres.forEach(g => { const o=document.createElement('option'); o.value=g; o.textContent=g; sel.appendChild(o); });

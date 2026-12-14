@@ -38,7 +38,7 @@ const libraries = [
 
 async function seed() {
   try {
-    await db.sync({ alter: true });
+    await db.sync();
     console.log('✓ Database synced');
 
     // Find the librarian user (if any exists) to assign to first library
@@ -72,11 +72,17 @@ async function seed() {
     }
 
     console.log('\n✅ Library seeding complete!');
-    process.exit(0);
   } catch (err) {
-    console.error('❌ Error:', err.message);
-    process.exit(1);
+    throw err;
   }
 }
 
-seed();
+module.exports = seed;
+
+if (require.main === module) {
+  seed().then(() => db.close()).catch(async error => {
+    console.error('❌ Error:', error.message);
+    await db.close();
+    process.exitCode = 1;
+  });
+}

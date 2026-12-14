@@ -1,6 +1,8 @@
 const API_URL = "";   // relative — works on any host/port
 
 function getCookie(name) {
+  const cached = sessionStorage.getItem('auth_' + name);
+  if (cached !== null) return cached;
   const val = decodeURIComponent(document.cookie);
   let result;
   val.split('; ').forEach(part => {
@@ -17,8 +19,8 @@ async function login(formData) {
   });
   const data = await res.json();
   if (data.success) {
-    document.cookie = 'user_id='   + data.user_id;
-    document.cookie = 'user_role=' + data.user_role;
+    sessionStorage.setItem('auth_user_id', String(data.user_id));
+    sessionStorage.setItem('auth_user_role', data.user_role);
   }
   return data;
 }
@@ -30,17 +32,23 @@ async function register(formData) {
   return res.json();
 }
 
-function guestLogin() {
-  document.cookie = 'user_role=guest';
+async function guestLogin() {
+  const res = await fetch(API_URL + '/login/guest', { method: 'POST' });
+  const data = await res.json();
+  if (!data.success) return;
+  sessionStorage.removeItem('auth_user_id');
+  sessionStorage.setItem('auth_user_role', 'guest');
   showApp();
   navigate('books');
 }
 
 function logout() {
-  document.cookie = 'user_id=;expires='   + new Date(0).toUTCString();
-  document.cookie = 'user_role=;expires=' + new Date(0).toUTCString();
-  showAuth();
-  $('#load').load('pages/authentication/login.html');
+  fetch(API_URL + '/logout').finally(() => {
+    sessionStorage.removeItem('auth_user_id');
+    sessionStorage.removeItem('auth_user_role');
+    showAuth();
+    $('#load').load('pages/authentication/login.html');
+  });
 }
 
 /* ── Books ── */

@@ -1,6 +1,7 @@
 // ─── Page title / icon map for topbar ───────────────────────────────────────
 const PAGE_TITLES = {
   books:        { title: 'Browse Books',       icon: 'fas fa-book' },
+  bookdetail:   { title: 'Book Details',       icon: 'fas fa-book-open' },
   borrowed:     { title: 'My Borrowings',      icon: 'fas fa-bookmark' },
   addbook:      { title: 'Add Book',           icon: 'fas fa-plus-circle' },
   users:        { title: 'Manage Users',       icon: 'fas fa-users' },
@@ -20,12 +21,14 @@ function updateTopbar(page) {
 function startClock() {
   function tick() {
     const now  = new Date();
-    const time = now.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' });
-    const date = now.toLocaleDateString('el-GR', { weekday: 'short', day: 'numeric', month: 'short' });
+    const locale = window.getLanguage && window.getLanguage() === 'el' ? 'el-GR' : 'en-GB';
+    const time = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+    const date = now.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
     $('#topbar-time').text(date + '  ' + time);
   }
   tick();
-  setInterval(tick, 30000);
+  if (window._libraryClock) clearInterval(window._libraryClock);
+  window._libraryClock = setInterval(tick, 30000);
 }
 
 // ─── Auth ────────────────────────────────────────────────────────────────────
@@ -47,6 +50,7 @@ function showApp() {
   $('#nav-borrowed, #nav-profile').hide();
   $('#mgmt-label, #nav-addbook, #nav-libbooks, #nav-manageborrow').hide();
   $('#admin-label, #nav-users, #nav-libraries, #nav-stats').hide();
+  $('#footer-borrowed, #footer-profile, #footer-libraries').hide();
   $('#badge-pending').hide();
 
   const role   = getCookie('user_role') || 'guest';
@@ -57,8 +61,18 @@ function showApp() {
   // Reset topbar user state
   $('#topbar-user-name').text('Guest');
   $('#topbar-avatar').text('G');
+  $('.topbar-user-pill').removeAttr('onclick').attr({
+    'aria-disabled': 'true',
+    title: 'Guest account'
+  }).addClass('guest-user-pill');
 
   if (userId) {
+    $('#footer-borrowed, #footer-profile').show();
+    $('.topbar-user-pill').attr({
+      onclick: "navigate('profile')",
+      'aria-disabled': 'false',
+      title: 'My Profile'
+    }).removeClass('guest-user-pill');
     getProfileInfo().then(info => {
       if (!info) return;
       const name = [info.firstname, info.lastname].filter(Boolean).join(' ') || info.username || 'User';
@@ -91,6 +105,7 @@ function showApp() {
     $('#nav-libbooks, #nav-manageborrow').css('display', 'flex');
   }
   if (role === 'administrator') {
+    $('#footer-libraries').show();
     $('#mgmt-label').css('display', 'block');
     $('#nav-addbook, #nav-libbooks, #nav-manageborrow').css('display', 'flex');
     $('#admin-label').css('display', 'block');
@@ -104,6 +119,7 @@ function showApp() {
 // ─── Routes & navigation ─────────────────────────────────────────────────────
 const routes = {
   books:        'pages/book/list/list_book.html',
+  bookdetail:   'pages/book/list/book_detail.html',
   borrowed:     'pages/book/list/list_borrowed_books.html',
   addbook:      'pages/book/forms/create_book_form.html',
   users:        'pages/administrator/list_users.html',
@@ -114,14 +130,117 @@ const routes = {
   profile:      'pages/user/profile.html',
 };
 
+const PAGE_ROLES = {
+  addbook: ['administrator', 'librarian'],
+  users: ['administrator'],
+  stats: ['administrator'],
+  libraries: ['administrator'],
+  manageborrow: ['administrator', 'librarian'],
+  libbooks: ['administrator', 'librarian'],
+};
+
 function navigate(page) {
   if (!routes[page]) return;
+  const role = getCookie('user_role') || 'guest';
+  const needsAccount = page === 'profile' || page === 'borrowed';
+  const allowed = (!needsAccount || !!getCookie('user_id')) &&
+    (!PAGE_ROLES[page] || PAGE_ROLES[page].includes(role));
+  if (!allowed) {
+    if (page === 'profile' || page === 'borrowed') {
+      toast('Sign in to access your account.', 'warning');
+    } else {
+      toast('This section is not available for your account.', 'warning');
+    }
+    page = 'books';
+  }
   window.location.hash = page;
   $('.nav-item').removeClass('active');
   $('#nav-' + page).addClass('active');
   $('#app-load').html('<div class="spinner"></div>');
-  $('#app-load').load(routes[page]);
+  $('#app-load').load(routes[page], function(_response, status) {
+    if (status === 'success' && page === 'bookdetail') initializeBookDetail(Number(sessionStorage.getItem('selected-book-id')));
+  });
+  document.body.classList.remove('nav-open');
   updateTopbar(page);
+}
+
+window.openBookDetail = function(bookId) {
+  sessionStorage.setItem('selected-book-id', String(bookId));
+  navigate('bookdetail');
+  window.location.hash = 'book-' + Number(bookId);
+};
+
+window.submitDetailBorrow = async function(bookId, libraryId, button) {
+  if (!getCookie('user_id')) { toast('Sign in to access your account.', 'warning'); return; }
+  const original = button.innerHTML;
+  button.disabled = true;
+  button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+  try {
+    const result = await borrowBook(bookId, libraryId || undefined);
+    if (result && result.success) toast('Borrow request sent!', 'success');
+    else toast(result.message || 'Could not borrow book', 'error');
+  } catch (_) { toast('Could not borrow book', 'error'); }
+  button.innerHTML = original;
+  button.disabled = false;
+};
+
+function escapeBookText(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+
+async function initializeBookDetail(bookId) {
+  const root = document.getElementById('book-detail-content');
+  if (!root || !bookId) { if (root) root.innerHTML = '<div class="empty-state"><h3>Book not found</h3></div>'; return; }
+  try {
+    const [books, libraries, reviews] = await Promise.all([listBooks(), getLibrariesForBook(bookId), getBookReviews(bookId)]);
+    const book = Array.isArray(books) ? books.find(item => Number(item.id) === Number(bookId)) : null;
+    if (!book) { root.innerHTML = '<div class="empty-state"><h3>Book not found</h3><button class="btn btn-primary" onclick="navigate(\'books\')">Back to books</button></div>'; return; }
+    const copies = Array.isArray(libraries) ? libraries : [];
+    const reviewRows = Array.isArray(reviews) ? reviews : (reviews && Array.isArray(reviews.reviews) ? reviews.reviews : []);
+    const loggedIn = !!getCookie('user_id');
+    const availableCount = copies.filter(copy => copy.available).length;
+    const availableCountLabel = window.getLanguage && window.getLanguage() === 'el'
+      ? `${availableCount} διαθέσιμα αντίτυπα`
+      : `${availableCount} available copies`;
+    const image = book.photo ? `<img src="${escapeBookText(book.photo)}" alt="${escapeBookText(book.title)}" onerror="this.remove()">` : '<div class="detail-cover-fallback"><i class="fas fa-book-open"></i></div>';
+    root.innerHTML = `
+      <section class="book-detail-hero">
+        <div class="detail-cover">${image}<span class="detail-cover-shade"></span></div>
+        <div class="detail-summary">
+          <div class="detail-eyebrow"><i class="fas fa-book-open"></i> Book details</div>
+          <h2>${escapeBookText(book.title || 'Untitled')}</h2>
+          <p class="detail-authors"><i class="fas fa-pen-nib"></i> ${escapeBookText(book.authors || 'Unknown Author')}</p>
+          ${book.genre ? `<span class="detail-genre">${escapeBookText(book.genre)}</span>` : ''}
+          <p class="detail-description">${escapeBookText(book.description || 'No description available.')}</p>
+          <div class="detail-actions">
+            ${loggedIn ? `<button class="btn btn-primary" onclick="submitDetailBorrow(${Number(book.id)},null,this)"><i class="fas fa-hand-holding-open"></i> Borrow this book</button>` : '<span class="detail-login-note"><i class="fas fa-lock"></i> Login to borrow</span>'}
+            ${book.url ? `<a class="btn btn-outline" href="${escapeBookText(book.url)}" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Open book source</a>` : ''}
+          </div>
+        </div>
+      </section>
+      <div class="detail-columns">
+        <section class="detail-panel">
+          <div class="detail-section-heading"><span class="detail-section-icon"><i class="fas fa-circle-info"></i></span><div><h3>About this book</h3><p>Publication and edition information</p></div></div>
+          <dl class="book-facts">
+            <div><dt>Publication year</dt><dd>${escapeBookText(book.publicationyear || '—')}</dd></div>
+            <div><dt>Pages</dt><dd>${escapeBookText(book.pages || '—')}</dd></div>
+            <div><dt>ISBN</dt><dd>${escapeBookText(book.isbn || '—')}</dd></div>
+            <div><dt>Genre</dt><dd>${escapeBookText(book.genre || '—')}</dd></div>
+            <div><dt>Availability</dt><dd><span class="detail-availability ${availableCount ? 'is-available' : ''}"><i class="fas fa-circle"></i> ${availableCount ? availableCountLabel : 'Unavailable'}</span></dd></div>
+          </dl>
+        </section>
+        <section class="detail-panel" id="detail-copies">
+          <div class="detail-section-heading"><span class="detail-section-icon"><i class="fas fa-map-location-dot"></i></span><div><h3>Find a copy</h3><p>Availability at partner libraries</p></div></div>
+          ${copies.length ? `<div class="detail-library-list">${copies.map(copy => { const lib=copy.library||{}; return `<article class="detail-library-row"><span class="library-pin"><i class="fas fa-location-dot"></i></span><div class="detail-library-info"><strong>${escapeBookText(lib.name || 'Library')}</strong><span>${escapeBookText(lib.address || 'Address not provided')}</span></div><span class="detail-availability ${copy.available?'is-available':''}"><i class="fas fa-circle"></i>${copy.available?'Available':'Unavailable'}</span>${loggedIn&&copy.available?`<button class="btn btn-primary btn-sm" onclick="submitDetailBorrow(${Number(book.id)},${Number(lib.id)},this)">Borrow</button>`:''}</article>`; }).join('')}</div>` : '<p class="detail-empty">Not in any library yet</p>'}
+        </section>
+        <section class="detail-panel detail-reviews-panel">
+          <div class="detail-section-heading"><span class="detail-section-icon"><i class="fas fa-star"></i></span><div><h3>Reviews</h3><p>Reader feedback</p></div></div>
+          ${reviewRows.length ? `<div class="detail-review-list">${reviewRows.slice(0,3).map(review=>`<article><div class="review-stars">${'<i class="fas fa-star"></i>'.repeat(Math.max(0,Math.min(5,Number(review.reviewscore)||0)))}</div><p>${escapeBookText(review.content || review.review || '')}</p><small>${escapeBookText(review.username || review.user?.username || 'Reader')}</small></article>`).join('')}</div>` : '<p class="detail-empty">No reviews yet.</p>'}
+        </section>
+      </div>`;
+  } catch (error) {
+    root.innerHTML = '<div class="empty-state"><h3>Could not load book details</h3><button class="btn btn-primary" onclick="initializeBookDetail('+Number(bookId)+')">Retry</button></div>';
+  }
 }
 
 function registerPageLoad() {
@@ -181,20 +300,44 @@ function loadPendingBadge() {
 }
 
 function logout() {
-  document.cookie = 'user_id=;expires='   + new Date(0).toUTCString();
-  document.cookie = 'user_role=;expires=' + new Date(0).toUTCString();
-  showAuth();
-  $('#load').load('pages/authentication/login.html');
+  fetch('/logout').finally(() => {
+    sessionStorage.removeItem('auth_user_id');
+    sessionStorage.removeItem('auth_user_role');
+    showAuth();
+    $('#load').load('pages/authentication/login.html');
+  });
 }
+
+function toggleMobileNav() { document.body.classList.toggle('nav-open'); }
+$(document).on('click', function(event) {
+  if (document.body.classList.contains('nav-open') && !$(event.target).closest('.sidebar, .mobile-nav-toggle').length) {
+    document.body.classList.remove('nav-open');
+  }
+});
 
 // ─── Boot ────────────────────────────────────────────────────────────────────
 $(document).ready(function() {
-  if (getCookie('user_id') || getCookie('user_role') === 'guest') {
-    showApp();
-    const hash = window.location.hash.replace('#', '');
-    navigate(routes[hash] ? hash : 'books');
-  } else {
+  fetch('/auth/me').then(response => response.json()).then(session => {
+    if (session.authenticated || session.user_role === 'guest') {
+      sessionStorage.setItem('auth_user_role', session.user_role);
+      if (session.user_id) sessionStorage.setItem('auth_user_id', String(session.user_id));
+      else sessionStorage.removeItem('auth_user_id');
+      showApp();
+      const hash = window.location.hash.replace('#', '');
+      const detailMatch = hash.match(/^book-(\d+)$/);
+      if (detailMatch) {
+        sessionStorage.setItem('selected-book-id', detailMatch[1]);
+        navigate('bookdetail');
+        window.location.hash = hash;
+      } else navigate(routes[hash] ? hash : 'books');
+    } else {
+      sessionStorage.removeItem('auth_user_id');
+      sessionStorage.removeItem('auth_user_role');
+      showAuth();
+      $('#load').load('pages/authentication/login.html');
+    }
+  }).catch(() => {
     showAuth();
     $('#load').load('pages/authentication/login.html');
-  }
+  });
 });

@@ -46,7 +46,7 @@ async function seed() {
   const libraries = await Library.findAll({ order: [['id', 'ASC']] });
   if (!libraries.length) {
     console.log('No libraries found. Run node seed-libraries.js first.');
-    process.exit(1);
+    throw new Error('No libraries found before seeding books.');
   }
 
   // Create/update books
@@ -84,7 +84,14 @@ async function seed() {
   }
 
   console.log(`\n✅ Done! ${bookCreated} new books, ${assigned} new library assignments.`);
-  process.exit(0);
 }
 
-seed().catch(e => { console.error(e); process.exit(1); });
+module.exports = seed;
+
+if (require.main === module) {
+  seed().then(() => db.close()).catch(async error => {
+    console.error(error);
+    await db.close();
+    process.exitCode = 1;
+  });
+}

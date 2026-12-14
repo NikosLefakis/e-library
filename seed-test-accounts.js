@@ -1,0 +1,49 @@
+const bcrypt = require('bcrypt');
+const db = require('./database/db');
+const User = require('./models/user');
+
+if (process.env.NODE_ENV === 'production') {
+  throw new Error('Test accounts may only be seeded outside production.');
+}
+
+const accounts = [
+  {
+    username: 'testuser',
+    password: 'TestUser123!',
+    role: 'student',
+    firstname: 'Test',
+    lastname: 'Reader',
+    email: 'testuser@example.local'
+  },
+  {
+    username: 'testadmin',
+    password: 'TestAdmin123!',
+    role: 'administrator',
+    firstname: 'Test',
+    lastname: 'Admin',
+    email: 'testadmin@example.local'
+  }
+];
+
+async function seedTestAccounts() {
+  await db.sync();
+  for (const account of accounts) {
+    const { password, ...profile } = account;
+    const [user, created] = await User.findOrCreate({
+      where: { username: account.username },
+      defaults: { ...profile, password: await bcrypt.hash(password, 12) }
+    });
+    if (!created) {
+      await user.update({ ...profile, password: await bcrypt.hash(password, 12) });
+    }
+    console.log(`${created ? 'Created' : 'Updated'} ${account.role} test account: ${account.username}`);
+  }
+}
+
+seedTestAccounts()
+  .then(() => db.close())
+  .catch(async error => {
+    console.error(error);
+    await db.close();
+    process.exitCode = 1;
+  });

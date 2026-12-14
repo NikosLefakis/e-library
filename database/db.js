@@ -14,6 +14,4 @@ const sequelize = new Sequelize({
 
 sequelize.models = models;
 
-sequelize.sync();
-
 module.exports = sequelize;

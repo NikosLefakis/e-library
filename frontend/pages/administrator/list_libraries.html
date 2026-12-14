@@ -1,6 +1,6 @@
 <div class="flex-between mb-6">
   <div>
-    <h2 style="font-size:20px;font-weight:800;margin-bottom:4px">🏛️ Libraries</h2>
+    <h2 style="font-size:20px;font-weight:800;margin-bottom:4px"><i class="fas fa-building-columns" aria-hidden="true"></i> Libraries</h2>
     <p class="text-muted">Manage library locations across Crete</p>
   </div>
   <button class="btn btn-accent" onclick="openAddLibrary()"><i class="fas fa-plus"></i> Add Library</button>
@@ -115,7 +115,7 @@
   };
 
   window.openViewBooks = function(libId, libName) {
-    openModal('📚 Books in ' + libName, '<div class="spinner"></div>');
+    openModal('Books in ' + libName, '<div class="spinner"></div>');
     getLibraryBooks(libId).then(rows => {
       if (!rows || rows.length === 0) {
         $('#modal-body').html('<div class="empty-state" style="padding:20px 0"><p>No books assigned to this library yet.</p></div>');

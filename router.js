@@ -7,20 +7,53 @@ const Library = require('./models/library.js');
 const BooksInLibraries = require('./models/booksinlibraries.js');
 const router = express.Router();
 const Op = require('sequelize').Op;
+const bcrypt = require('bcrypt');
+
+async function librarianOwnsLibrary(userId, libraryId) {
+    return !!(await Library.findOne({ where: { id: libraryId, librarian_id: userId } }));
+}
+
+async function librarianOwnsBorrowing(userId, borrowing) {
+    return !!(borrowing?.library_id && await librarianOwnsLibrary(userId, borrowing.library_id));
+}
+
+router.use(async (req, res, next) => {
+    req.auth = { id: null, role: req.session?.guest ? 'guest' : null };
+    if (!req.session?.userId) return next();
+    try {
+        const user = await User.findByPk(req.session.userId, { attributes: { exclude: ['password'] } });
+        if (!user) {
+            req.session.destroy(() => {});
+            return next();
+        }
+        req.auth = { id: user.id, role: user.role, user };
+        next();
+    } catch (error) {
+        next(error);
+    }
+});
 
 /* ── Auth ── */
 
 router.post('/login', (req, res) => {
     const { username, password } = req.body;
-    User.findOne({ where: { username, password } })
-        .then(user => {
-            if (!user) return res.json({ success: false });
-            res.cookie('user_id', user.id);
-            res.cookie('user_role', user.role);
-            res.json({ user_id: user.id, user_role: user.role, success: true });
+    User.findOne({ where: { username } })
+        .then(async user => {
+            if (!user || typeof password !== 'string') return res.status(401).json({ success: false, message: 'Invalid username or password.' });
+            const isHash = /^\$2[aby]\$/.test(user.password);
+            const valid = isHash ? await bcrypt.compare(password, user.password) : password === user.password;
+            if (!valid) return res.status(401).json({ success: false, message: 'Invalid username or password.' });
+            if (!isHash) await user.update({ password: await bcrypt.hash(password, 12) });
+            req.session.regenerate(error => {
+                if (error) return res.status(500).json({ success: false, message: 'Could not start session.' });
+                req.session.userId = user.id;
+                res.json({ user_id: user.id, user_role: user.role, success: true });
+            });
         })
-        .catch(err => res.json({ success: false, error: err.message }));
+        .catch(err => res.status(500).json({ success: false, error: err.message }));
 });
+
+router.get('/auth/me', (req, res) => res.json({ authenticated: !!req.auth.id, user_id: req.auth.id, user_role: req.auth.role || null, user: req.auth.user || null }));
 
 router.post('/auth/recover', (req, res) => {
     const { email } = req.body;
@@ -36,37 +69,43 @@ router.post('/auth/recover', (req, res) => {
 router.post('/auth/reset-password', (req, res) => {
     const { email, password } = req.body;
     if (!email || !password) return res.json({ success: false });
-    User.update({ password }, { where: { email } })
+    bcrypt.hash(password, 12).then(hash => User.update({ password: hash }, { where: { email } }))
         .then(([n]) => res.json({ success: n > 0 }))
         .catch(err => res.json({ success: false, error: err.message }));
 });
 
 router.post('/login/guest', (req, res) => {
-    res.cookie('user_role', 'guest');
-    res.json({ success: true });
+    req.session.regenerate(error => {
+        if (error) return res.status(500).json({ success: false });
+        req.session.guest = true;
+        res.json({ success: true, user_role: 'guest' });
+    });
 });
 
 router.post('/register', (req, res) => {
     const { username, password, firstname, lastname, email, age, gender, address, phone, university, student_type } = req.body;
-    User.create({ username, password, firstname, lastname, email, age, gender, address, phone, university, student_type, role: 'student' })
+    bcrypt.hash(password, 12).then(hash => User.create({ username, password: hash, firstname, lastname, email, age, gender, address, phone, university, student_type, role: 'student' }))
         .then(user => res.json({ success: true, user_id: user.id }))
         .catch(err => res.json({ success: false, error: err.message }));
 });
 
 router.get('/logout', (req, res) => {
-    res.clearCookie('user_id');
-    res.clearCookie('user_role');
-    res.json({ success: true });
+    req.session.destroy(() => {
+        res.clearCookie('elibrary.sid');
+        res.json({ success: true });
+    });
 });
 
 /* ── Users ── */
 
 router.get('/user/list', (req, res) => {
+    if (req.auth.role !== 'administrator') return res.status(403).json({ success: false, message: 'Administrator access required.' });
     User.findAll({ attributes: { exclude: ['password'] } })
         .then(users => res.json(users));
 });
 
 router.delete('/user/delete', (req, res) => {
+    if (req.auth.role !== 'administrator') return res.status(403).json({ success: false, message: 'Administrator access required.' });
     const { user_id } = req.body;
     User.destroy({ where: { id: user_id } })
         .then(() => res.json({ success: true }))
@@ -74,6 +113,7 @@ router.delete('/user/delete', (req, res) => {
 });
 
 router.put('/user/:id/update', (req, res) => {
+    if (req.auth.role !== 'administrator') return res.status(403).json({ success: false, message: 'Administrator access required.' });
     const { id } = req.params;
     const allowed = ['role', 'firstname', 'lastname', 'email'];
     const updates = {};
@@ -84,7 +124,8 @@ router.put('/user/:id/update', (req, res) => {
 });
 
 router.get('/profile/info', (req, res) => {
-    const user_id = req.query.user_id || req.cookies.user_id;
+    const user_id = req.auth.id;
+    if (!user_id) return res.status(401).json({ success: false, message: 'Sign in to view your profile.' });
     User.findOne({ where: { id: user_id }, attributes: { exclude: ['password'] } })
         .then(user => res.json(user))
         .catch(err => res.json({ error: err.message }));
@@ -92,10 +133,15 @@ router.get('/profile/info', (req, res) => {
 
 router.put('/profile/settings/:user_id', (req, res) => {
     const { user_id } = req.params;
+    if (!req.auth.id || (String(req.auth.id) !== String(user_id) && req.auth.role !== 'administrator')) return res.status(403).json({ success: false, message: 'You can only update your own profile.' });
     const allowed = ['firstname','lastname','email','password','age','gender','address','phone','university','student_type','photo'];
     const updates = {};
     allowed.forEach(f => { if (req.body[f] !== undefined && (f === 'photo' || req.body[f] !== '')) updates[f] = req.body[f]; });
-    User.update(updates, { where: { id: user_id } })
+    if (updates.password) updates.password = bcrypt.hash(updates.password, 12);
+    Promise.resolve(updates.password).then(hashed => {
+        if (hashed) updates.password = hashed;
+        return User.update(updates, { where: { id: user_id } });
+    })
         .then(() => res.json({ success: true }))
         .catch(err => res.json({ success: false, error: err.message }));
 });
@@ -124,6 +170,7 @@ router.get('/library/books', (req, res) => {
 });
 
 router.post('/library/books/create', (req, res) => {
+    if (!['administrator', 'librarian'].includes(req.auth.role)) return res.status(403).json({ success: false, message: 'Staff access required.' });
     const { title, description, isbn, authors, genre, pages, publicationyear, url, photo } = req.body;
     Book.create({ title, description, isbn, authors, genre, pages, publicationyear, url, photo })
         .then(book => res.json({ success: true, book }))
@@ -133,11 +180,11 @@ router.post('/library/books/create', (req, res) => {
 /* ── Reviews ── */
 
 router.post('/library/books/review/create', (req, res) => {
-    if (req.cookies.user_role === 'guest' || !req.cookies.user_id) {
+    if (req.auth.role === 'guest' || !req.auth.id) {
         return res.json({ message: 'Guests cannot review books!', success: false });
     }
     const { book_id, content, reviewscore } = req.body;
-    const user_id = req.cookies.user_id;
+    const user_id = req.auth.id;
     BookBorrowing.findOne({ where: { user_id, book_id, status: 'successEnd' } })
         .then(borrowing => {
             if (!borrowing) {
@@ -163,7 +210,7 @@ router.get('/library/books/review/book/:book_id', (req, res) => {
 /* ── Borrowings (student) ── */
 
 router.get('/library/books/borrowed', (req, res) => {
-    const user_id = req.cookies.user_id;
+    const user_id = req.auth.id;
     if (!user_id) return res.json([]);
     BookBorrowing.findAll({
         where: { user_id },
@@ -191,7 +238,7 @@ router.get('/library/books/borrowed', (req, res) => {
 
 router.post('/library/books/borrow/:book_id', (req, res) => {
     const { book_id } = req.params;
-    const user_id = req.cookies.user_id;
+    const user_id = req.auth.id;
     const { library_id } = req.body;
 
     if (!user_id) return res.json({ success: false, message: 'Not logged in' });
@@ -224,7 +271,7 @@ router.post('/library/books/borrow/:book_id', (req, res) => {
 
 router.put('/library/books/borrow/:id/return', (req, res) => {
     const { id } = req.params;
-    const user_id = req.cookies.user_id;
+    const user_id = req.auth.id;
     BookBorrowing.findOne({ where: { id, user_id, status: 'borrowed' } })
         .then(bb => {
             if (!bb) return res.json({ success: false, message: 'Borrowing not found or not in borrowed state' });
@@ -237,11 +284,11 @@ router.put('/library/books/borrow/:id/return', (req, res) => {
 /* ── Borrowings (librarian/admin management) ── */
 
 router.get('/borrowings/all', (req, res) => {
-    const role = req.cookies.user_role;
+    const role = req.auth.role;
     if (role !== 'administrator' && role !== 'librarian') {
         return res.json({ success: false, message: 'Access denied' });
     }
-    const user_id = req.cookies.user_id;
+    const user_id = req.auth.id;
 
     if (role === 'librarian') {
         Library.findOne({ where: { librarian_id: user_id } })
@@ -268,14 +315,15 @@ router.get('/borrowings/all', (req, res) => {
 });
 
 router.put('/borrowings/:id/approve', (req, res) => {
-    const role = req.cookies.user_role;
+    const role = req.auth.role;
     if (role !== 'administrator' && role !== 'librarian') {
         return res.json({ success: false, message: 'Access denied' });
     }
     const { id } = req.params;
     BookBorrowing.findByPk(id)
-        .then(bb => {
+        .then(async bb => {
             if (!bb) return res.json({ success: false, message: 'Not found' });
+            if (role === 'librarian' && !(await librarianOwnsBorrowing(req.auth.id, bb))) return res.status(403).json({ success: false, message: 'This borrowing belongs to another library.' });
             if (bb.status !== 'requested') return res.json({ success: false, message: 'Can only approve requested borrowings' });
             bb.status = 'borrowed';
             bb.save().then(() => res.json({ success: true }));
@@ -284,14 +332,15 @@ router.put('/borrowings/:id/approve', (req, res) => {
 });
 
 router.put('/borrowings/:id/confirm-return', (req, res) => {
-    const role = req.cookies.user_role;
+    const role = req.auth.role;
     if (role !== 'administrator' && role !== 'librarian') {
         return res.json({ success: false, message: 'Access denied' });
     }
     const { id } = req.params;
     BookBorrowing.findByPk(id)
-        .then(bb => {
+        .then(async bb => {
             if (!bb) return res.json({ success: false, message: 'Not found' });
+            if (role === 'librarian' && !(await librarianOwnsBorrowing(req.auth.id, bb))) return res.status(403).json({ success: false, message: 'This borrowing belongs to another library.' });
             if (bb.status !== 'returned') return res.json({ success: false, message: 'Can only confirm returned borrowings' });
             bb.status = 'successEnd';
             bb.save().then(() => {
@@ -308,14 +357,15 @@ router.put('/borrowings/:id/confirm-return', (req, res) => {
 });
 
 router.put('/borrowings/:id/reject', (req, res) => {
-    const role = req.cookies.user_role;
+    const role = req.auth.role;
     if (role !== 'administrator' && role !== 'librarian') {
         return res.json({ success: false, message: 'Access denied' });
     }
     const { id } = req.params;
     BookBorrowing.findByPk(id)
-        .then(bb => {
+        .then(async bb => {
             if (!bb) return res.json({ success: false, message: 'Not found' });
+            if (role === 'librarian' && !(await librarianOwnsBorrowing(req.auth.id, bb))) return res.status(403).json({ success: false, message: 'This borrowing belongs to another library.' });
             if (bb.status !== 'requested') return res.json({ success: false, message: 'Can only reject requested borrowings' });
             bb.destroy().then(() => res.json({ success: true }));
         })
@@ -331,7 +381,7 @@ router.get('/libraries', (req, res) => {
 });
 
 router.post('/libraries/create', (req, res) => {
-    const role = req.cookies.user_role;
+    const role = req.auth.role;
     if (role !== 'administrator') return res.json({ success: false, message: 'Admin only' });
     const { name, address, lat, lon, librarian_id } = req.body;
     Library.create({ name, address, lat, lon, librarian_id })
@@ -340,7 +390,7 @@ router.post('/libraries/create', (req, res) => {
 });
 
 router.put('/libraries/:id', (req, res) => {
-    const role = req.cookies.user_role;
+    const role = req.auth.role;
     if (role !== 'administrator') return res.json({ success: false, message: 'Admin only' });
     const { id } = req.params;
     const { name, address, lat, lon, librarian_id } = req.body;
@@ -372,11 +422,17 @@ router.get('/libraries/:library_id/books', (req, res) => {
 });
 
 router.post('/libraries/:library_id/books/add', (req, res) => {
-    const role = req.cookies.user_role;
+    const role = req.auth.role;
     if (role !== 'administrator' && role !== 'librarian') {
         return res.json({ success: false, message: 'Access denied' });
     }
     const { library_id } = req.params;
+    if (role === 'librarian') {
+        return librarianOwnsLibrary(req.auth.id, library_id).then(owns => {
+            if (!owns) return res.status(403).json({ success: false, message: 'This library is managed by another librarian.' });
+            return addBookToLibrary(library_id, req.body.book_id, res);
+        });
+    }
     const { book_id } = req.body;
     BooksInLibraries.findOrCreate({
         where: { book_id, library_id },
@@ -387,32 +443,51 @@ router.post('/libraries/:library_id/books/add', (req, res) => {
 });
 
 router.delete('/libraries/:library_id/books/:book_id', (req, res) => {
-    const role = req.cookies.user_role;
+    const role = req.auth.role;
     if (role !== 'administrator' && role !== 'librarian') {
         return res.json({ success: false, message: 'Access denied' });
     }
     const { library_id, book_id } = req.params;
+    if (role === 'librarian') {
+        return librarianOwnsLibrary(req.auth.id, library_id).then(owns => {
+            if (!owns) return res.status(403).json({ success: false, message: 'This library is managed by another librarian.' });
+            return BooksInLibraries.destroy({ where: { library_id, book_id } }).then(() => res.json({ success: true }));
+        }).catch(err => res.status(500).json({ success: false, error: err.message }));
+    }
     BooksInLibraries.destroy({ where: { library_id, book_id } })
         .then(() => res.json({ success: true }))
         .catch(err => res.json({ success: false, error: err.message }));
 });
 
 router.put('/libraries/:library_id/books/:book_id/availability', (req, res) => {
-    const role = req.cookies.user_role;
+    const role = req.auth.role;
     if (role !== 'administrator' && role !== 'librarian') {
         return res.json({ success: false, message: 'Access denied' });
     }
     const { library_id, book_id } = req.params;
     const { available } = req.body;
+    if (typeof available !== 'boolean') return res.status(400).json({ success: false, message: 'Availability must be true or false.' });
+    if (role === 'librarian') {
+        return librarianOwnsLibrary(req.auth.id, library_id).then(owns => {
+            if (!owns) return res.status(403).json({ success: false, message: 'This library is managed by another librarian.' });
+            return BooksInLibraries.update({ available }, { where: { library_id, book_id } }).then(() => res.json({ success: true }));
+        }).catch(err => res.status(500).json({ success: false, error: err.message }));
+    }
     BooksInLibraries.update({ available }, { where: { library_id, book_id } })
         .then(() => res.json({ success: true }))
         .catch(err => res.json({ success: false, error: err.message }));
 });
 
+function addBookToLibrary(library_id, book_id, res) {
+    return BooksInLibraries.findOrCreate({ where: { book_id, library_id }, defaults: { available: true } })
+        .then(([, created]) => res.json({ success: true, created }))
+        .catch(err => res.status(500).json({ success: false, error: err.message }));
+}
+
 /* ── Statistics ── */
 
 router.get('/stats/overview', async (req, res) => {
-    const role = req.cookies.user_role;
+    const role = req.auth.role;
     if (role !== 'administrator') return res.json({ success: false, message: 'Admin only' });
 
     try {

@@ -1,6 +1,6 @@
 <div class="flex-between mb-6">
   <div>
-    <h2 style="font-size:20px;font-weight:800;margin-bottom:4px">📖 My Borrowings</h2>
+    <h2 style="font-size:20px;font-weight:800;margin-bottom:4px"><i class="fas fa-bookmark" aria-hidden="true"></i> My Borrowings</h2>
     <p class="text-muted">Books you have borrowed or requested</p>
   </div>
 </div>
@@ -128,7 +128,7 @@
     openModal('Reviews — '+title,'<div class="spinner"></div>');
     const loggedIn = !!getCookie('user_id');
     getBookReviews(bookId).then(reviews => {
-      const stars = n=>'★'.repeat(n||0)+'☆'.repeat(5-(n||0));
+      const stars = n=>'<i class="fas fa-star"></i>'.repeat(n||0)+'<i class="far fa-star"></i>'.repeat(5-(n||0));
       const list = (reviews&&reviews.length)
         ? reviews.map(r=>`<div style="padding:12px 0;border-bottom:1px solid var(--border)">
             <strong style="font-size:13px">${r.user?r.user.username:'User #'+r.user_id}</strong>
@@ -140,7 +140,7 @@
         <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:20px">
           <h4 style="font-size:14px;font-weight:700;margin-bottom:12px">Write a Review</h4>
           <div style="display:flex;gap:8px;margin-bottom:12px" id="star-row">
-            ${[1,2,3,4,5].map(n=>`<button type="button" onclick="setScore(${n})" data-star="${n}" style="background:none;border:none;font-size:22px;color:var(--border);cursor:pointer;padding:0">★</button>`).join('')}
+            ${[1,2,3,4,5].map(n=>`<button type="button" onclick="setScore(${n})" data-star="${n}" aria-label="${n} stars" style="background:none;border:none;font-size:20px;color:var(--border);cursor:pointer;padding:0"><i class="far fa-star" aria-hidden="true"></i></button>`).join('')}
           </div>
           <input type="hidden" id="review-score" value="">
           <textarea id="review-text" class="form-control" rows="3" placeholder="Share your thoughts…" style="margin-bottom:12px"></textarea>

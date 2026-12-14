@@ -4,8 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>E-Library — University of Crete</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/e-library-mark.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="cssStyles/styles.css">
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
@@ -61,10 +62,15 @@
       <!-- Top navigation bar -->
       <header class="main-topbar" id="main-topbar">
         <div class="topbar-breadcrumb">
+          <button class="mobile-nav-toggle" type="button" aria-label="Open navigation" onclick="toggleMobileNav()"><i class="fas fa-bars"></i></button>
           <span class="topbar-page-icon" id="topbar-icon"><i class="fas fa-book"></i></span>
           <h1 class="topbar-title" id="topbar-title">Browse Books</h1>
         </div>
         <div class="topbar-meta">
+          <div class="topbar-tools" aria-label="Display settings">
+            <button type="button" class="toolbar-switch language-switch" data-language-toggle aria-label="Switch language to Greek" title="Switch language to Greek"><span data-language-label>ΕΛ</span></button>
+            <button type="button" class="toolbar-switch theme-switch" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fas fa-moon" aria-hidden="true"></i><span class="theme-switch-label">Dark</span></button>
+          </div>
           <span class="topbar-time" id="topbar-time"></span>
           <div class="topbar-sep"></div>
           <div class="topbar-user-pill" onclick="navigate('profile')" title="My Profile">
@@ -103,9 +109,9 @@
       <div class="footer-col">
         <div class="footer-col-title">Platform</div>
         <a href="#" onclick="navigate('books');return false"><i class="fas fa-book"></i> Browse Books</a>
-        <a href="#" onclick="navigate('borrowed');return false"><i class="fas fa-bookmark"></i> My Borrowings</a>
-        <a href="#" onclick="navigate('profile');return false"><i class="fas fa-user-circle"></i> My Profile</a>
-        <a href="#" onclick="navigate('libraries');return false"><i class="fas fa-building-columns"></i> Libraries</a>
+        <a id="footer-borrowed" href="#" onclick="navigate('borrowed');return false"><i class="fas fa-bookmark"></i> My Borrowings</a>
+        <a id="footer-profile" href="#" onclick="navigate('profile');return false"><i class="fas fa-user-circle"></i> My Profile</a>
+        <a id="footer-libraries" href="#" onclick="navigate('libraries');return false"><i class="fas fa-building-columns"></i> Libraries</a>
       </div>
 
       <!-- Partner libraries -->
@@ -126,12 +132,15 @@
         <a href="https://www.tuc.gr" target="_blank" rel="noopener"><i class="fas fa-university"></i> Tech. Univ. of Crete</a>
       </div>
     </div>
+    <div class="footer-tools" aria-label="Display settings">
+      <div class="footer-tools-actions">
+        <button type="button" class="footer-tool-button" data-language-toggle aria-label="Switch language to Greek"><i class="fas fa-globe" aria-hidden="true"></i><span data-language-label>Ελληνικά</span></button>
+        <button type="button" class="footer-tool-button" data-theme-toggle aria-label="Switch to dark mode"><i class="fas fa-moon" aria-hidden="true"></i><span class="theme-switch-label">Dark mode</span></button>
+      </div>
+    </div>
     <div class="footer-bottom">
       <span>&copy; <span id="footer-year"></span> E-Library &middot; Digital Library System</span>
-      <span class="footer-sep">&middot;</span>
-      <span>HY-359 &middot; Dept. of Computer Science, University of Crete</span>
-      <span class="footer-sep">&middot;</span>
-      <span>Built with <strong style="color:rgba(255,255,255,0.5)">Node.js</strong> &amp; <strong style="color:rgba(255,255,255,0.5)">SQLite</strong></span>
+      <span class="footer-credit">HY-359 &middot; Dept. of Computer Science, University of Crete <span aria-hidden="true">&middot;</span> Built by <strong>Nikos Lefakis</strong></span>
     </div>
   </footer>
 
@@ -168,6 +177,7 @@
   </style>
 
   <script src="assets/js/helpers.js"></script>
+  <script src="assets/js/i18n.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
