@@ -23,7 +23,7 @@ E-Library is a digital borrowing platform for partner libraries across Crete. It
 
 ## Run locally
 
-Requirements: Node.js 18 or newer and npm.
+Requirements: Node.js 22 or newer and npm.
 
 ```bash
 npm install
