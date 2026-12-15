@@ -20,13 +20,11 @@
   </div>
 
   <!-- Tabs -->
-  <div style="display:flex;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:20px;gap:4px">
-    <button type="button" id="tab-user" onclick="switchTab('user')"
-      style="flex:1;padding:8px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:white;color:var(--text);box-shadow:var(--shadow-sm);font-family:inherit;transition:all .2s">
+  <div class="auth-tabs" role="tablist" aria-label="Sign in type">
+    <button type="button" id="tab-user" class="auth-tab is-active" role="tab" aria-selected="true" aria-controls="panel-user" onclick="switchTab('user')">
       <i class="fas fa-user" style="margin-right:5px"></i>User Login
     </button>
-    <button type="button" id="tab-admin" onclick="switchTab('admin')"
-      style="flex:1;padding:8px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--text-muted);font-family:inherit;transition:all .2s">
+    <button type="button" id="tab-admin" class="auth-tab" role="tab" aria-selected="false" aria-controls="panel-admin" onclick="switchTab('admin')">
       <i class="fas fa-shield-halved" style="margin-right:5px"></i>Admin Portal
     </button>
   </div>
@@ -39,6 +37,7 @@
     <div class="demo-access-actions">
       <button type="button" class="btn btn-outline btn-sm" onclick="demoLogin('student')"><i class="fas fa-user-graduate" aria-hidden="true"></i> Student</button>
       <button type="button" class="btn btn-outline btn-sm" onclick="demoLogin('admin')"><i class="fas fa-shield-halved" aria-hidden="true"></i> Admin</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="demoLogin('librarian')"><i class="fas fa-building-columns" aria-hidden="true"></i> Librarian</button>
       <button type="button" class="btn btn-outline btn-sm" onclick="guestLogin()"><i class="fas fa-user-clock" aria-hidden="true"></i> Guest</button>
     </div>
   </section>
@@ -109,11 +108,13 @@
 
 <script>
   function demoLogin(role) {
-    const admin = role === 'admin';
-    switchTab(admin ? 'admin' : 'user');
-    const form = document.querySelector(admin ? '#login-form-admin' : '#login-form-user');
-    form.elements.username.value = admin ? 'testadmin' : 'testuser';
-    form.elements.password.value = admin ? 'TestAdmin123!' : 'TestUser123!';
+    const staff = role === 'admin' || role === 'librarian';
+    switchTab(staff ? 'admin' : 'user');
+    const form = document.querySelector(staff ? '#login-form-admin' : '#login-form-user');
+    const username = role === 'admin' ? 'testadmin' : role === 'librarian' ? 'testlibrarian' : 'testuser';
+    const password = role === 'admin' ? 'TestAdmin123!' : role === 'librarian' ? 'TestLibrarian123!' : 'TestUser123!';
+    form.elements.username.value = username;
+    form.elements.password.value = password;
     $(form).trigger('submit');
   }
 
@@ -121,8 +122,8 @@
     const isAdmin = tab === 'admin';
     $('#panel-user').toggle(!isAdmin);
     $('#panel-admin').toggle(isAdmin);
-    $('#tab-user').css({ background: isAdmin ? 'none' : 'white', color: isAdmin ? 'var(--text-muted)' : 'var(--text)', boxShadow: isAdmin ? 'none' : 'var(--shadow-sm)' });
-    $('#tab-admin').css({ background: isAdmin ? 'white' : 'none', color: isAdmin ? 'var(--text)' : 'var(--text-muted)', boxShadow: isAdmin ? 'var(--shadow-sm)' : 'none' });
+    $('#tab-user').toggleClass('is-active', !isAdmin).attr('aria-selected', String(!isAdmin));
+    $('#tab-admin').toggleClass('is-active', isAdmin).attr('aria-selected', String(isAdmin));
   }
 
   function doLogin(form) {

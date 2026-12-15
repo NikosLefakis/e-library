@@ -56,20 +56,16 @@ router.post('/login', (req, res) => {
 router.get('/auth/me', (req, res) => res.json({ authenticated: !!req.auth.id, user_id: req.auth.id, user_role: req.auth.role || null, user: req.auth.user || null }));
 
 router.post('/auth/recover', (req, res) => {
-    const { email } = req.body;
-    if (!email) return res.json({ error: 'Email required' });
-    User.findOne({ where: { email } })
-        .then(user => {
-            if (!user) return res.json({ found: false });
-            res.json({ found: true, username: user.username });
-        })
-        .catch(err => res.json({ error: err.message }));
+    // Account existence must not be disclosed. Password recovery requires a
+    // verified email flow, which this local demo does not configure.
+    res.status(501).json({ success: false, message: 'Password recovery is unavailable. Contact a library administrator.' });
 });
 
 router.post('/auth/reset-password', (req, res) => {
+    if (req.auth.role !== 'administrator') return res.status(403).json({ success: false, message: 'Administrator access required.' });
     const { email, password } = req.body;
-    if (!email || !password) return res.json({ success: false });
-    bcrypt.hash(password, 12).then(hash => User.update({ password: hash }, { where: { email } }))
+    if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || password.length < 8) return res.status(400).json({ success: false, message: 'A valid email and password of at least 8 characters are required.' });
+    bcrypt.hash(password, 12).then(hash => User.update({ password: hash }, { where: { email: email.trim() } }))
         .then(([n]) => res.json({ success: n > 0 }))
         .catch(err => res.json({ success: false, error: err.message }));
 });

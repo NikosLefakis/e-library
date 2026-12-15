@@ -27,7 +27,7 @@
     'Switch to dark mode': 'Ενεργοποίηση σκούρας εμφάνισης', 'Switch to light mode': 'Ενεργοποίηση φωτεινής εμφάνισης',
     'Your digital library portal': 'Η ψηφιακή βιβλιοθήκη σου', 'User Login': 'Σύνδεση χρήστη', 'Admin Portal': 'Πύλη διαχειριστή',
     'Try a demo account': 'Δοκίμασε έναν λογαριασμό επίδειξης', 'Local sample accounts for exploring the app': 'Τοπικοί δοκιμαστικοί λογαριασμοί για περιήγηση στην εφαρμογή',
-    'Student': 'Φοιτητής', 'Admin': 'Διαχειριστής', 'Guest': 'Επισκέπτης',
+    'Student': 'Φοιτητής', 'Admin': 'Διαχειριστής', 'Librarian': 'Βιβλιοθηκονόμος', 'Guest': 'Επισκέπτης',
     'Username': 'Όνομα χρήστη', 'Password': 'Κωδικός πρόσβασης', 'Sign In': 'Σύνδεση', 'OR': 'Ή',
     'Continue as Guest': 'Συνέχεια ως επισκέπτης', "Don't have an account?": 'Δεν έχεις λογαριασμό;',
     'Sign Up': 'Εγγραφή', 'Forgot password?': 'Ξέχασες τον κωδικό;', 'Admin / Librarian Portal': 'Πύλη διαχειριστή / βιβλιοθηκονόμου',
@@ -102,6 +102,8 @@
     'Could not save changes': 'Δεν ήταν δυνατή η αποθήκευση αλλαγών', 'Profile photo updated!': 'Η φωτογραφία προφίλ ενημερώθηκε!',
     'Could not update photo': 'Δεν ήταν δυνατή η ενημέρωση φωτογραφίας', 'Image too large (max 5MB)': 'Η εικόνα είναι πολύ μεγάλη (μέγιστο 5MB)',
     'Account Recovery': 'Ανάκτηση λογαριασμού', 'Enter your email to recover your account': 'Πληκτρολόγησε το email σου για ανάκτηση λογαριασμού',
+    'Password recovery': 'Ανάκτηση κωδικού', 'Secure email recovery is not configured for this demo.': 'Η ασφαλής ανάκτηση μέσω email δεν είναι ρυθμισμένη σε αυτή την επίδειξη.',
+    'Contact a library administrator to reset your password.': 'Επικοινώνησε με διαχειριστή βιβλιοθήκης για επαναφορά του κωδικού σου.', 'Back to login': 'Επιστροφή στη σύνδεση',
     'Email Address': 'Διεύθυνση email', 'Find My Account': 'Εύρεση λογαριασμού', 'Account found!': 'Ο λογαριασμός βρέθηκε!',
     'Your username is:': 'Το όνομα χρήστη σου είναι:', 'New Password': 'Νέος κωδικός', 'Confirm Password': 'Επιβεβαίωση κωδικού',
     'Reset Password': 'Επαναφορά κωδικού', 'Back to Login': 'Επιστροφή στη σύνδεση', 'Choose a new password': 'Διάλεξε νέο κωδικό',
@@ -180,7 +182,33 @@
     'A hands-on, project-based introduction to Python.': 'Μια πρακτική, βασισμένη σε έργα εισαγωγή στην Python.'
   };
 
+  Object.assign(pairs, {
+    'Awaiting return': 'Αναμονή επιβεβαίωσης επιστροφής', 'Done': 'Ολοκληρώθηκε',
+    'Request approved!': 'Το αίτημα εγκρίθηκε!', 'Request rejected.': 'Το αίτημα απορρίφθηκε.',
+    'Return confirmed!': 'Η επιστροφή επιβεβαιώθηκε!', 'Reject Request': 'Απόρριψη αιτήματος',
+    'Reject and delete this borrow request?': 'Να απορριφθεί και να διαγραφεί αυτό το αίτημα δανεισμού;',
+    'Reject': 'Απόρριψη', 'Confirm': 'Επιβεβαίωση', 'No data to print': 'Δεν υπάρχουν δεδομένα για εκτύπωση',
+    'Books in Library': 'Βιβλία στη βιβλιοθήκη', 'Books in Library (': 'Βιβλία στη βιβλιοθήκη (',
+    'Actions': 'Ενέργειες', 'Title': 'Τίτλος', 'Authors': 'Συγγραφείς', 'Availability': 'Διαθεσιμότητα',
+    'Available': 'Διαθέσιμο', 'Unavailable': 'Μη διαθέσιμο', 'Add': 'Προσθήκη',
+    'No books yet': 'Δεν υπάρχουν ακόμη βιβλία', 'Add books to this library.': 'Πρόσθεσε βιβλία σε αυτή τη βιβλιοθήκη.',
+    'Access Denied': 'Δεν επιτρέπεται η πρόσβαση', 'Only librarians and administrators can add books.': 'Μόνο βιβλιοθηκονόμοι και διαχειριστές μπορούν να προσθέτουν βιβλία.',
+    'Total Books': 'Σύνολο βιβλίων', 'Students': 'Φοιτητές', 'Total Borrowings': 'Σύνολο δανεισμών',
+    'Books by Genre': 'Βιβλία ανά είδος', 'Books per Library': 'Βιβλία ανά βιβλιοθήκη',
+    'Students by Type': 'Φοιτητές ανά ιδιότητα', 'No data yet': 'Δεν υπάρχουν ακόμη δεδομένα',
+    'Genre': 'Είδος', 'Type': 'Ιδιότητα', 'Undergrad': 'Προπτυχιακοί', 'Postgrad': 'Μεταπτυχιακοί',
+    'Other': 'Άλλο', 'Borrowing Report': 'Αναφορά δανεισμών', 'Generated:': 'Δημιουργήθηκε:',
+    'Role': 'Ρόλος', 'Change role': 'Αλλαγή ρόλου', 'Delete user': 'Διαγραφή χρήστη',
+    'Mark Unavailable': 'Σήμανση ως μη διαθέσιμο', 'Mark Available': 'Σήμανση ως διαθέσιμο',
+    'Already in library or error': 'Υπάρχει ήδη στη βιβλιοθήκη ή παρουσιάστηκε σφάλμα',
+    'Book added to library!': 'Το βιβλίο προστέθηκε στη βιβλιοθήκη!'
+  });
+
   const elToEn = Object.fromEntries(Object.entries(pairs).map(([en, el]) => [el, en]));
+  Object.assign(elToEn, {
+    'Φοιτητής': 'Student', 'Βιβλιοθηκονόμος': 'Librarian',
+    'Διαχειριστής': 'Administrator', 'Επισκέπτης': 'Guest'
+  });
   const dict = { en: elToEn, el: pairs };
   const storage = {
     get(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; } },

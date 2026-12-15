@@ -5,12 +5,10 @@
   "main": "server.js",
   "scripts": {
     "seed:test-accounts": "node seed-test-accounts.js",
+    "seed:borrowings": "node seed-demo-borrowings.js",
     "seed:reviews": "node seed-reviews.js",
     "start": "node server.js",
     "dev": "npx nodemon server.js"
-  },
-  "engines": {
-    "node": ">=22.0.0"
   },
   "engines": {
     "node": ">=22.0.0"

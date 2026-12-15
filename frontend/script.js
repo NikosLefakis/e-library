@@ -241,6 +241,7 @@ const PAGE_ROLES = {
 
 function navigate(page) {
   if (!routes[page]) return;
+  window.dispatchEvent(new Event('app:route-changing'));
   closeAccountMenu();
   const role = getCookie('user_role') || 'guest';
   const needsAccount = page === 'profile' || page === 'borrowed';

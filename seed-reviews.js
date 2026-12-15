@@ -1,6 +1,7 @@
 const db = require('./database/db');
 const Book = require('./models/book');
 const BookReview = require('./models/bookreview');
+const BookBorrowing = require('./models/bookborrowing');
 const User = require('./models/user');
 
 if (process.env.NODE_ENV === 'production') {
@@ -26,15 +27,23 @@ async function seedReviews() {
   const books = await Book.findAll({ order: [['id', 'ASC']] });
   if (!books.length) throw new Error('Seed books before seeding sample reviews.');
 
+  const completedLoans = await BookBorrowing.findAll({
+    where: { user_id: reader.id, status: 'successEnd' },
+    attributes: ['book_id']
+  });
+  const eligibleBookIds = new Set(completedLoans.map(loan => Number(loan.book_id)));
+  const eligibleBooks = books.filter(book => eligibleBookIds.has(Number(book.id)));
+  if (!eligibleBooks.length) throw new Error('Run npm run seed:borrowings before seeding sample reviews.');
+
   const existingReviews = await BookReview.findAll({ where: { user_id: reader.id }, attributes: ['book_id'] });
   const reviewedBookIds = new Set(existingReviews.map(review => Number(review.book_id)));
-  const remainingSlots = Math.max(0, Math.min(samples.length, books.length) - existingReviews.length);
+  const remainingSlots = Math.max(0, Math.min(samples.length, eligibleBooks.length) - existingReviews.length);
   if (!remainingSlots) {
     console.log(`Sample reviews: ${existingReviews.length} already exist.`);
     return;
   }
 
-  const shuffled = books.filter(book => !reviewedBookIds.has(Number(book.id)));
+  const shuffled = eligibleBooks.filter(book => !reviewedBookIds.has(Number(book.id)));
   for (let index = shuffled.length - 1; index > 0; index--) {
     const swapIndex = Math.floor(Math.random() * (index + 1));
     [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];

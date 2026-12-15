@@ -134,6 +134,7 @@
       })
       .catch(() => { toast('Could not borrow book','error'); btn.innerHTML = orig; btn.disabled = false; });
   }
+  window.handleBorrow = handleBorrow;
 
   window.openLibraries = function(bookId, title) {
     document.getElementById('modal-box')?.classList.add('modal-libraries');

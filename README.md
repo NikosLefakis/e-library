@@ -36,6 +36,7 @@ Open [http://localhost:3000](http://localhost:3000). In development, the server 
 node seed-libraries.js
 node seed-books.js
 npm run seed:test-accounts
+npm run seed:borrowings
 npm run seed:reviews
 ```
 
@@ -50,7 +51,7 @@ npm install
 npm start
 ```
 
-Then open [http://localhost:3000](http://localhost:3000). The login screen includes one-click **Student**, **Admin**, and **Guest** demo access. The catalogue, sample libraries, and two local demo accounts are seeded automatically when the app starts outside production. The guest preview does not need an account.
+Then open [http://localhost:3000](http://localhost:3000). The login screen includes one-click **Student**, **Librarian**, **Admin**, and **Guest** demo access. The catalogue, sample libraries, demo accounts, and borrowing scenarios are seeded automatically when the app starts outside production. The guest preview does not need an account.
 
 The sample-review seeder adds up to eight reviews to randomly selected books using the local student test account. It is idempotent and refuses to run in production. Run the test-account seed before it if `testuser` does not exist.
 
@@ -63,11 +64,12 @@ The accounts are created or reset automatically at local development startup. Yo
 | Role | Username | Password |
 | --- | --- | --- |
 | Student | `testuser` | `TestUser123!` |
+| Librarian | `testlibrarian` | `TestLibrarian123!` |
 | Administrator | `testadmin` | `TestAdmin123!` |
 
 These accounts are for local testing only. The seed command refuses to run when `NODE_ENV=production`.
 
-The **Student demo** and **Admin demo** buttons on the login screen use these same local seed accounts. Choose **Guest** to browse the catalogue without signing in; guest sessions cannot borrow books or submit reviews.
+The **Student**, **Librarian**, and **Admin** demo buttons on the login screen use these local seed accounts. Choose **Guest** to browse the catalogue without signing in; guest sessions cannot borrow books or submit reviews. The seeded student has pending, borrowed, returned, and completed borrowing examples for exercising the reader and staff workflows.
 
 ## Project layout
 

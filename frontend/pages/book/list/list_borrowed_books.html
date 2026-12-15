@@ -107,6 +107,7 @@ html[data-theme="dark"] .borrow-card-overdue { background:linear-gradient(105deg
     const notif = document.getElementById('notif-area');
     const summary = document.getElementById('borrowings-summary');
     const filters = document.getElementById('borrowings-filters');
+    if (!wrap || !notif || !summary || !filters || !wrap.isConnected) return;
     window._myBorrowingsData = Array.isArray(data) ? data : null;
     if (!Array.isArray(data)||data.error) {
       wrap.innerHTML = '<div class="borrow-empty"><span class="borrow-empty-icon"><i class="fas fa-triangle-exclamation"></i></span><h3>Could not load data</h3><p>Please try again in a moment.</p><button class="btn btn-outline btn-sm" onclick="navigate(\'borrowed\')"><i class="fas fa-rotate-right"></i> Retry</button></div>';
